@@ -1,1 +1,8 @@
-{"key":"DEMO-42","fields":{"components":[{"name":"Device"}],"summary":"Add DEGRADED health status and label","description":"Keep existing statuses. Display DEGRADED as Kısıtlı."}}
+{
+  "key": "DEMO-42",
+  "fields": {
+    "components": [{"name": "Device"}],
+    "summary": "Add DEGRADED health status and label",
+    "description": "Both the model and viewer must expose DEGRADED as Kısıtlı in their LABELS dictionaries. Keep AVAILABLE and UNAVAILABLE unchanged. In each repository add a regression assertion for DEGRADED in the existing test_status.py. Do not change the build or add dependencies."
+  }
+}

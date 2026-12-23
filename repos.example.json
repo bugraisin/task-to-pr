@@ -1,4 +1,32 @@
 {
-  "service": {"path":".local/service","project":"DEMO","slug":"service","base":"develop","components":["Device"],"keywords":["health"],"remote":"ssh://git@bitbucket.example.invalid/DEMO/service.git"},
-  "ui": {"path":".local/ui","project":"DEMO","slug":"ui","base":"develop","components":["Display"],"keywords":["label"],"remote":"ssh://git@bitbucket.example.invalid/DEMO/ui.git"}
+  "driver": "kimi",
+  "max_rounds": 3,
+  "context_chars": 40000,
+  "test_timeout": 300,
+  "repos": {
+    "model": {
+      "path": "../sample-model",
+      "project": "DEMO",
+      "slug": "sample-model",
+      "remote": "ssh://git@bitbucket.example.invalid/DEMO/sample-model.git",
+      "base": "develop",
+      "components": ["Device"],
+      "conventions": ["Preserve existing enum wire values.", "Use JUnit 5 for regression tests."],
+      "keywords": ["health", "durum"],
+      "include": ["src/main/java/*.java", "src/test/java/*.java"],
+      "tests": {"unit": ["mvn", "-B", "test"]}
+    },
+    "viewer": {
+      "path": "../sample-viewer",
+      "project": "DEMO",
+      "slug": "sample-viewer",
+      "remote": "ssh://git@bitbucket.example.invalid/DEMO/sample-viewer.git",
+      "base": "develop",
+      "components": ["Display"],
+      "keywords": ["label", "ekran"],
+      "depends_on": ["model"],
+      "include": ["src/*.ts", "test/*.ts"],
+      "tests": {"unit": ["npm", "test"]}
+    }
+  }
 }

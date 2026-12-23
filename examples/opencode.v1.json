@@ -1,0 +1,28 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "internal/kimi",
+  "enabled_providers": ["internal"],
+  "provider": {
+    "internal": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Internal Kimi",
+      "options": {
+        "baseURL": "{env:KIMI_URL}",
+        "apiKey": "{env:KIMI_TOKEN}"
+      },
+      "models": {
+        "kimi": {
+          "name": "Kimi (internal)",
+          "id": "{env:KIMI_MODEL}"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "taskpr": {
+      "type": "local",
+      "command": ["python", "-m", "taskpr.mcp_server"],
+      "enabled": false
+    }
+  }
+}

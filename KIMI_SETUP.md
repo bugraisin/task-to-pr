@@ -1,63 +1,126 @@
-# Kimi / OpenCode için kurulum görevi
+# Kimi için kurulum görevi • Task to PR
 
-Bu dosyayı proje kökünde oku. İlk hedefin bir test Jira kaydından salt okunur teknik plan çıkarmak. Kullanıcıya eksik ayar adlarını bildir. Token değerlerini isteme, yazdırma veya dosyaya ekleme. Şirket kodunu dış servislere gönderme.
+**Kimi, bu dosyayı projenin kökünde oku.** İlk hedefin gerçek modelle sentetik DEMO-42 planı üretmek. Önce yerel kurulumu doğrula. Sonuçları “geçti / başarısız / denenmedi” olarak raporla. Operatör onayı gerektiren adımlarda dur. Kullanıcı adına onay yazma.
 
-## 1. Ortamı doğrula
+## 1. Çalışma sınırı
 
-- Python 3.10+, Git 2.28+ ve OpenCode sürümünü kontrol et. Windows'ta gerekirse python yerine py -3 kullan. Terminalde UTF-8 kullan.
-- python demo.py çalıştır. service ve ui için OK bekle. Demo geçici Git repolarında sabit düzenleme yapar. Canlı Kimi veya Atlassian testi sayılmaz.
-- Kurumun onaylı Kimi modeli OpenCode içinde zaten seçiliyse koru. Aksi halde kurumdan API türünü, model ID ve base URL bilgisini al. OpenAI uyumlu ve araç çağrısı destekleyen uç için aşağıdaki örneği kurulu sürüm şemasıyla karşılaştır. Gerekirse mevcut ayarları bozmadan yerel opencode.jsonc içine uyarla. KIMI_API_KEY yalnızca süreç ortamından sağlansın.
+- Gizli değer isteme, yazdırma, dosyaya koyma veya model bağlamına ekleme. Yalnız eksik ortam değişkenlerinin isimlerini bildir.
+- Kurumun onayladığı ortamı, paket kaynağını ve model sunucusunu kullan. Bu GitHub deposu public. Buraya şirket kaynak kodunu, ticket içeriğini veya yapılandırma değişikliklerini gönderme.
+- Kurum yalnız sentetik veri kullanımına izin veriyorsa 3. adımdan öteye geçme. Gerçek görevde seçili kod, görev metni, diff ve test bilgileri modele gidebilir. OpenCode yerel oturum kayıtlarını da kurum politikasına göre yönet.
+- Kullanıcı onayları CLI'da. CLI testleri yerel komutlar çalıştırır. Worktree kaynak dizini ayırır ama aynı kullanıcıya ait dosyalara erişimi engellemez. Yalıtılmış, en az yetkili test ortamı kullan.
 
-```json
-{
-  "model":"internal/kimi",
-  "providers":{"internal":{
-    "env":["KIMI_API_KEY"],
-    "package":"@opencode/ai/providers/openai-compatible",
-    "settings":{"baseURL":"https://model.example.invalid/v1"},
-    "models":{"kimi":{"modelID":"REPLACE_WITH_APPROVED_ID"}}
-  }}
-}
+## 2. Kurulum ve çevrimdışı kontrol
+
+Python 3.10+ ve Git 2.28+ doğrula. Windows PowerShell örneği:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-mcp.txt
+python demo.py --keep
+python -m unittest discover -v
 ```
 
-Önce yalnızca README.md okuma denemesi yap. Model araç çağıramıyorsa dur. Gerçek proje açmadan önce veri politikasını doğrula. Yalnızca sentetik veri izni varsa canlı görev veya kod kullanma.
+Aktivasyon yasaksa politikayı değiştirme. Doğrudan .venv içindeki python.exe kullan. MCP gerekmiyorsa requirements.txt yeterli. Kapalı ağ için kurumun hazırladığı wheel klasöründe `python -m pip install --no-index --find-links WHEEL_KLASORU -r requirements-mcp.txt` kullan.
 
-## 2. Yerel çalışma alanı
+Beklenen sıra PLANNED → PATCHED → FAILED → PATCHED → REVIEWED → COMMITTED → AWAITING_HUMAN_REVIEW. İlk hata kasıtlıdır. İkinci denemede geçmeli. Demo Python dosyalarını değiştirir. Maven pom.xml yalnız bağımlılık keşfini sınar.
 
-repos.example.json dosyasını repos.local.json olarak kopyala. Her kayıt için path yerel Git kökü, project Bitbucket proje anahtarı, slug repo adı, base hedef branch, remote ise git remote get-url --push origin çıktısıyla birebir eşleşen gizli bilgi içermeyen Git adresidir. Windows yollarında C:/work/app kullan. components ve keywords alanlarını Jira'ya göre düzenle. Örnek kayıtları çıkar. Yalnızca izinli test klonlarını ekle.
+## 3. Kimi bağlantısı ve gerçek model pilotu
 
-OpenCode'u task-to-pr kökünde başlat. .opencode/commands altındaki iki komutu kontrol et. Dış dizin izni gerekiyorsa sadece seçilen test klonlarına izin ver. Geniş dosya erişimi verme. Envanter eşleşmesi güvenlik sınırı oluşturmaz.
+Aşağıdaki iki yoldan birini seç. Her ikisi aynı ajan sözleşmelerini kullanır. Fine-tuning gerekmez.
 
-## 3. Jira bağlantısı ve plan
+### A. OpenCode kurumda yapılandırılmışsa
 
-Jira Data Center için JIRA_URL (HTTPS kökü, varsa context path dahil, /rest hariç) ve JIRA_TOKEN (salt okunur Bearer PAT) değişkenlerini kurumun güvenli ortam mekanizmasıyla sağla. Yerel sertifika zinciri güvenilir olmalı. Sertifika kontrolünü kapatma.
+1. `opencode --version`, `opencode agent list` ve `opencode models` ile sürümü, altı profili ve onaylı model kimliğini kontrol et. Model adı tahmin etme.
+2. `OPENCODE_MODEL` değerini tam sağlayıcı/model kimliği yap. CLI otomasyonu `opencode run --agent ... --model ... --format json` kullanır. JSON giriş standart girdiden verilir.
+3. Çalıştırıcı Git ve Jira sırlarını modele aktarmamak için alt süreç ortamını sınırlar. Gerekliyse KIMI_URL, KIMI_TOKEN, KIMI_MODEL, OPENCODE_CONFIG, NODE_EXTRA_CA_CERTS ve OPENCODE_DISABLE_MODELS_FETCH aktarılır. Kurum farklı isimler kullanıyorsa taskpr/agents.py içindeki izin listesini incele.
+4. OpenCode 1.19.6 için [örnek ayar](examples/opencode.v1.json) var. Yalnız ihtiyaç varsa ilgili alanları yerel opencode.jsonc dosyasına uyarla. Mevcut konfigürasyonu ezme. Başka bir ana sürümde sağlayıcı ve izin şemasını doğrula. Altı rolün araç çağrılarını reddettiğini kontrol et.
 
-    python flow.py plan DEMO-42
+```bash
+python demo.py --pilot opencode
+```
 
-DEMO-42 yerine gerçek test anahtarını kullan. GET /rest/api/2/issue/{key} ile summary, description ve components okunur. Bileşen tam eşleşmesi veya anahtar kelime alt dizisi aday üretir. Bağımlılıklar otomatik keşfedilmez. OpenCode'da /task-plan DEMO-42 ile adaylardaki gerçek kodu doğrula. Planı sun ve dur.
+### B. Doğrudan kurum içi API
 
-## 4. İnsan onayından sonra
+KIMI_URL, HTTPS ile başlayan OpenAI uyumlu API kökü olmalı. Örneğin https://model.example.invalid/v1. Sonuna /chat/completions eklenir. KIMI_TOKEN ve KIMI_MODEL ortamdan alınır. Bearer kimlik doğrulaması ve metin biçiminde JSON döndüren bir model gerekir. Ayrı tool calling gerekmez.
 
-Örnekteki service yerine seçilen kayıt adını kullan. İnsan operatör ilgili klonda git fetch origin çalıştırsın. Ardından araç kökünden şu komutla güncel origin/develop üzerinden dal açsın.
+```bash
+python demo.py --pilot kimi
+```
 
-    python flow.py branch DEMO-42 --repo service
+Her iki pilot da üç yerel repo kurar ve bir **run komutu yazdırır**. Komutu operatöre ver. Jira olmadan yalnızca plan aşamasını sınamak için o komutta run yerine plan yaz. Pilotun ürettiği --config yolunu bütün komutlarda koru. DEMO-42'nin model ve viewer repolarını seçtiğini ve billing'i dışarıda bıraktığını doğrula. Pilot commit aşamasında durur. Kimi yanıtını ve rol başarısını sonuçları görmeden başarılı sayma.
 
-Aynı oturumda /task-implement DEMO-42 service çalıştır. Yerel test ve diff raporuyla dur. Kullanıcı değişiklikleri inceleyip ilgili klonda seçili dosyaları commit etsin. Her repo için ayrı ilerle.
+## 4. Jira ve yerel proje envanteri
 
-## 5. Bitbucket Data Center — yalnızca insan operatör
+Operatörün yetkilendirdiği temiz test klonlarını kullan. Her birinde origin URL'lerini ve hedef dalı kontrol et. Operatör güncel veriyi `git fetch origin` ile alsın. Ana çalışma dizinindeki commit edilmemiş değişiklikler analize girmez.
 
-Kökte .local/report.md oluşturup doğrulanmış test sonuçlarını ve riskleri ekle. Gerçek rapora gizli veri koyma. Önce taslak al.
+[repos.example.json](repos.example.json) dosyasını repos.local.json olarak kopyala. Proje adlarını ve yolları yalnız yerel kopyada düzenle. Eski prototipin düz JSON sözlüğü artık geçerli değil.
 
-    python flow.py draft DEMO-42 --repo service --report .local/report.md
+| Alan | Beklenen değer |
+|---|---|
+| driver | opencode veya kimi |
+| repos içindeki anahtar | CLI'da kullanılacak kısa ad |
+| path | Config dosyasına göre Git kökü veya C:/work/app gibi mutlak yol |
+| remote | Origin fetch ve push için aynı, kimlik bilgisi içermeyen Git adresi |
+| project / slug | Bitbucket proje anahtarı ve repo slug'ı |
+| base | Varsayılan develop. Basit bir dal adı kullan |
+| components / keywords | Jira bileşenleri ve görev metninde aranacak ifadeler |
+| conventions | Yalnız ilgili ajanlara iletilecek, ekipçe incelenmiş kısa mimari kurallar. Komut veya kimlik bilgisi koyma. |
+| depends_on | Ek bağımlılıkların envanter anahtarları |
+| include | İzin verilen göreli kaynak ve test kalıpları. Yıldız alt dizinleri de eşler |
+| tests | Sabit argüman dizileri. Windows'ta mvn.cmd veya npm.cmd gerekebilir |
+| acceptance_field | İsteğe bağlı kök alan, örneğin customfield_12345 |
 
-Hedefi, kaynak dalı, tam SHA ve raporu incele. Git push kimliği Git'in kendi SSH veya credential manager ayarından gelir. PR için BITBUCKET_URL ve BITBUCKET_TOKEN değişkenlerini yalnızca operatörün ayrı terminalinde sağla. Bu terminalde JIRA_URL ve JIRA_TOKEN da gerekli. Yazma yetkisini model oturumuna verme. Modelin Git hesabına push yetkisi verme.
+Python çalıştırıcısı için {python} desteklenir. Model test komutu üretemez. Gerekli bağımlılıkları ve iç paket önbelleğini temiz worktree için hazırla. Repo testlerinin diğer repodaki yerel değişikliği kullandığı kendiliğinden varsayılamaz. Uygun bir bağımsız entegrasyon testi veya izole artifact düzeni tanımla.
 
-    python flow.py publish DEMO-42 --repo service --report .local/report.md --approve TAM_SHA
+JIRA_URL değerini context path dahil HTTPS kökü olarak tanımla. /rest ekleme. JIRA_TOKEN Jira Data Center salt okunur kullanıcı PAT değeridir. GET /rest/api/2/issue/{key} üzerinden özet, açıklama, bileşenler, bağlı kayıt ve alt görev anahtarları okunur. Ekler otomatik indirilmez. SSO, Cloud veya zorunlu kurum MCP geçidi varsa önce taskpr/services.py için adaptör planı sun. TLS kontrolünü kapatma.
 
-Bu komut gerçek push yapar ve /rest/api/1.0/projects/{project}/repos/{slug}/pull-requests adresine POST gönderir. Son onayda PUBLISH service yazılır. Merge yapmaz. Push başarılı olup POST başarısız kalabilir. Tekrar denemeden önce uzak dalı ve açık PR listesini kontrol et. Otomatik geri alma yoktur.
+```bash
+python flow.py scan
+python flow.py plan DEMO-42
+python flow.py status DEMO-42
+```
 
-## Uyum sınırları
+DEMO-42 yerine operatörün izin verdiği test anahtarını kullan. Rota Jira bileşenlerinden ve ifadelerden başlar. Maven artifact ve npm paket adlarından elde edilen bağımlılıkları, doğrudan tüketicileri ve elle eklenen ilişkileri kullanır. Planner yalnız sınırlı sayıda kaynak kesiti görür. Eksik bağlamda daha dar bir pilot seç. Otomatik seçimi insan doğrular.
 
-Cloud, SSO proxy, özel alan veya zorunlu MCP varsa doğrudan REST çağrılarını çalıştırma. Önce flow.py içindeki api ve draft işlevlerinin kurum adaptörüne taşınması için plan sun. 401/403 durumunda dur.
+## 5. Operatörün çalıştıracağı akış
 
-[OpenCode providers](https://opencode.ai/docs/providers/) · [Commands](https://opencode.ai/docs/commands/) · [Jira DC](https://developer.atlassian.com/server/jira/platform/rest/v10002/api-group-issue/) · [Bitbucket DC](https://developer.atlassian.com/server/bitbucket/rest/v900/api-group-pull-requests/)
+```bash
+python flow.py run DEMO-42
+```
+
+| Onay | Sonuç |
+|---|---|
+| IMPLEMENT | Onaylanan her repo için origin/base commit'inden feature/DEMO-42 ve ayrı worktree oluşturur. Model onaylı dosyalara yama önerir. |
+| VERIFY | Diff'i ve tüm test komutlarını okuduktan sonra yerel testleri çalıştırır. Başarılıysa verifier ve reviewer ayrı çağrılar yapar. |
+| COMMIT | Diff, test matrisi, bulgular ve PR metinleri incelendikten sonra yerel commit üretir. |
+| CONTINUE, ardından PUBLISH DEMO-42 | Doğrulanmış SHA'ları gönderir ve Bitbucket PR'larını açar. |
+
+Boş Enter ile duraklat. Operatör aynı run komutuyla devam edebilir. Her geçişi ayrı çalıştırmak için status çıktısındaki --approve komutlarını kullan. Onay hash'i revizyonu bağlar, kimlik doğrulama sağlamaz. Git ve Bitbucket yetkilerini ayrıca uygula.
+
+### Bitbucket Data Center
+
+Yazma yetkilerini yalnız son adımda operatöre aç. Git push için onaylı SSH agent veya sistem credential helper kullan. BITBUCKET_URL HTTPS köküdür. BITBUCKET_TOKEN API kullanıcısının PAT değeridir. Yayın adımında Jira kaydı yeniden okunacağı için JIRA_URL ve JIRA_TOKEN da gerekir. Bitbucket projesini, git origin adresini ve hedef dalı insan karşılaştırsın.
+
+Önce repo okunabilirliği ve uzak hedef kontrol edilir. Uygun commit gönderilir. /rest/api/1.0/projects/{project}/repos/{slug}/pull-requests üzerinde mevcut kaynak dal aranır. Eşleşen açık PR yoksa POST yapılır. Daha önce açılan ilişkili PR'lar sonraki açıklamaya eklenir. Otomatik merge yoktur.
+
+## 6. Opsiyonel MCP
+
+CLI ana akışı REST adaptörlerini doğrudan kullanır. Aynı modülleri etkileşimli OpenCode oturumuna sunmak için Python MCP SDK kur, örnekteki mcp.taskpr.enabled alanını true yap ve command dizisinde ilk elemanı sanal ortamın Python yoluna çevir. Proje kökünden başlat. TASKPR_CONFIG ile alternatif envanter yolu verilebilir. Sunucu stdio üzerinden çalışır, port açmaz.
+
+```bash
+python -m unittest tests.test_mcp -v
+opencode mcp list
+```
+
+MCP araçları repositories, intake, task_status ve pull_request. Yalnızca okuma amaçlı ayrı hesap kullan. OpenCode'da araç kullanımına izin verilen normal oturumdan /task-plan DEMO-42 ve /task-status DEMO-42 ile incele. Otomasyonun altı model rolü araç çağırmaz. MCP üzerinden implement veya publish yapılamaz.
+
+## 7. Hata ve devam
+
+- .local/tasks/ANAHTAR/ altında intent.md, plan.md, changes.diff, logs/, traceability.json, reviews.json, pull-requests.json, metrics.json ve state.json var. Her aşamada yalnız o ana kadar üretilen dosyalar bulunur. Geçerli aşamayı status ile kontrol et.
+- QUESTIONS durumunda açıklama ver. FAILED veya BLOCKED durumunda logu yerelde incele. Gizli bilgi içermeyen kısa teşhis gir. Varsayılan üç model turundan sonra elle düzelt. `python flow.py refresh DEMO-42` ile aynı dosya kapsamındaki düzeltmeyi yeniden doğrulat.
+- Plan değişmişse PLANNED aşamasında `python flow.py plan DEMO-42 --feedback "açıklama"` kullan. Daha ileri aşamada değiştirilmiş Jira kaydı, base, state veya envanter sessizce kabul edilmez. Operatör mevcut işi koruyarak yeni klon ve ayrı çalışma alanında yeniden başlasın.
+- PUBLISHING yarıda kaldığında önce uzak dal SHA ve açık PR'ları incele. Aynı run komutu kayıtlı PR'ları yeniden doğrular. Başka SHA, yanlış hedef veya kapanmış PR'da otomasyon durur. Otomatik rollback yoktur.
+- Çökme sonrası run.lock kalırsa ilgili işlem çalışmıyorsa operatör kilidi kaldırabilir. Worktree veya branch silme. Elle müdahale gerekiyorsa git worktree list ve git status ile durum raporu ver.
+
+[OpenCode](https://opencode.ai/docs/agents/) · [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) · [Jira DC](https://developer.atlassian.com/server/jira/platform/rest/v10002/api-group-issue/) · [Bitbucket DC](https://developer.atlassian.com/server/bitbucket/rest/v900/api-group-pull-requests/)

@@ -1,95 +1,125 @@
-"""One Jira ticket, multiple local repositories. Python 3.10+."""
-import argparse, json, os, re, subprocess, sys
+"""Thin CLI. No write or publish transitions are exposed on MCP."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
-from urllib import request, parse
 
-def git(path, *args):
-    return subprocess.check_output(['git','-C',str(path),*args], text=True).strip()
+from pydantic import ValidationError
 
-class NoRedirect(request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+from taskpr.catalog import inventory, load
+from taskpr.engine import Run
+from taskpr.interactive import wizard
 
-def api(service, endpoint, data=None):
-    url=os.environ[service+'_URL'].rstrip('/')
-    u=parse.urlsplit(url)
-    if u.scheme!='https' or not u.hostname or u.username or u.query or u.fragment:
-        raise ValueError('HTTPS base URL required')
-    req=request.Request(url+endpoint, json.dumps(data).encode() if data else None,
-        {'Authorization':'Bearer '+os.environ[service+'_TOKEN'],'Content-Type':'application/json'})
-    with request.build_opener(NoRedirect).open(req,timeout=25) as result:
-        return json.load(result)
 
-def route(fields, repos):
-    components={c['name'].casefold() for c in fields.get('components',[])}
-    body=(fields['summary']+' '+(fields.get('description') or '')).casefold()
-    hits={}
-    for name,r in repos.items():
-        why=[c for c in r['components'] if c.casefold() in components]
-        why += [k for k in r['keywords'] if k.casefold() in body]
-        if why:
-            hits[name]=why
-    return hits
+def confirm(key, commits):
+    print(json.dumps(commits, indent=2))
+    return input("Type PUBLISH " + key + " to push and create PRs: ") == "PUBLISH " + key
 
-def draft(key,repo,summary,base):
-    ref={'slug':repo['slug'],'project':{'key':repo['project']}}
-    return {'title':key+' '+summary,'description':'Jira '+key,
-        'fromRef':{'id':'refs/heads/feature/'+key,'repository':ref},
-        'toRef':{'id':'refs/heads/'+base,'repository':ref}}
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument('action',choices=['plan','branch','draft','publish'])
-    p.add_argument('key')
-    p.add_argument('--config',default='repos.local.json')
-    p.add_argument('--fixture')
-    p.add_argument('--repo')
-    p.add_argument('--approve')
-    p.add_argument('--report')
-    a=p.parse_args()
-    if not re.fullmatch('[A-Z][A-Z0-9_]*-[1-9][0-9]*',a.key):
-        p.error('Invalid Jira key')
-    cfg=Path(a.config).resolve()
-    repos=json.loads(cfg.read_text(encoding='utf8'))
-    issue=(json.loads(Path(a.fixture).read_text(encoding='utf8')) if a.fixture else
-        api('JIRA','/rest/api/2/issue/'+a.key+'?fields=summary,description,components'))
-    if issue['key']!=a.key:
-        p.error('Issue mismatch')
-    fields=issue['fields']
-    hits=route(fields,repos)
-    if a.action=='plan':
-        print(json.dumps(dict(task=a.key,fields=fields,candidates=hits,
-            paths={n:repos[n]['path'] for n in hits}),ensure_ascii=False,indent=2))
-        if not hits:
-            p.error('No matching repository. Check mapping.')
-        return
-    if a.repo not in hits:
-        p.error('Select one matching --repo')
-    r=repos[a.repo]
-    path=(cfg.parent/r['path']).resolve()
-    base=r.get('base','develop')
-    branch='feature/'+a.key
-    if Path(git(path,'rev-parse','--show-toplevel')).resolve()!=path or git(path,'status','--porcelain'):
-        p.error('Need a clean repository root')
-    if a.action=='branch':
-        git(path,'switch','-c',branch,'origin/'+base,'--no-track')
-        return
-    sha=git(path,'rev-parse','HEAD')
-    if git(path,'branch','--show-current')!=branch or not git(path,'rev-list','origin/'+base+'..HEAD'):
-        p.error('Expected a committed feature branch')
-    pr=draft(a.key,r,fields['summary'],base)
-    if a.report:
-        pr['description']+='\n'+Path(a.report).read_text(encoding='utf8')
-    print(json.dumps({'sha':sha,'payload':pr},indent=2,ensure_ascii=False))
-    if a.action=='publish':
-        if a.fixture or not a.report or a.approve!=sha or not r.get('remote') or git(path,'remote','get-url','--push','origin')!=r['remote']:
-            p.error('Live issue, report, exact SHA and matching origin required')
-        if input('Type PUBLISH '+a.repo+' to push and open PR: ')!='PUBLISH '+a.repo:
-            p.error('Cancelled')
-        git(path,'push','origin',sha+':refs/heads/'+branch)
-        endpoint='/rest/api/1.0/projects/{}/repos/{}/pull-requests'.format(
-            *[parse.quote(r[k],safe='') for k in ('project','slug')])
-        print(api('BITBUCKET',endpoint,pr)['links']['self'][0]['href'])
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "action",
+        choices=[
+            "run",
+            "scan",
+            "plan",
+            "implement",
+            "refresh",
+            "verify",
+            "repair",
+            "commit",
+            "publish",
+            "status",
+        ],
+    )
+    p.add_argument("key", nargs="?")
+    p.add_argument("--config", type=Path, default=Path("repos.local.json"))
+    p.add_argument("--approve")
+    p.add_argument("--feedback", default="")
+    a = p.parse_args()
+    path = a.config.resolve()
+    cfg = load(path)
+    if a.action == "scan":
+        for n, row in inventory(cfg).items():
+            print(
+                n,
+                row["sha"][:12],
+                "allowed:",
+                len(row["files"]),
+                "depends on:",
+                row["deps"],
+            )
+        return 0
+    if not a.key:
+        p.error("Jira key required")
+    run = Run(cfg, path.parent / ".local/tasks", a.key)
+    lock = run.dir / "run.lock"
+    try:
+        handle = lock.open("x")
+    except FileExistsError:
+        raise ValueError("Run is locked. Check for an active process before removing run.lock.")
+    with handle:
+        handle.write(str(os.getpid()))
+    try:
+        run = Run(cfg, path.parent / ".local/tasks", a.key)
+        action = a.action
+        if action == "run":
+            wizard(run, confirm)
+        elif action in ("plan", "repair"):
+            getattr(run, action)(a.feedback)
+        elif action in ("implement", "verify", "commit"):
+            getattr(run, action)(a.approve)
+        elif action == "publish":
+            run.publish(a.approve, confirm)
+        elif action == "refresh":
+            run.refresh()
+        s = run.state
+        stage = s["stage"]
+        print(stage, run.dir)
+        if stage == "QUESTIONS":
+            print(*s["questions"], sep="\n")
+        if stage == "FAILED":
+            print(json.dumps(s["results"], indent=2))
+        if stage == "BLOCKED":
+            print(json.dumps(s["reviews"], ensure_ascii=False, indent=2))
+        if stage == "AWAITING_HUMAN_REVIEW":
+            print(s["prs"])
+        options = {
+            "PLANNED": ("implement", "intent.md + plan.md"),
+            "PREPARING": ("implement", "plan.md"),
+            "PATCHED": ("verify", "changes.diff + plan.md (test commands)"),
+            "REVIEWED": (
+                "commit",
+                "changes.diff + reviews.json + traceability.json + pull-requests.json",
+            ),
+            "COMMITTING": ("commit", "state.json"),
+            "COMMITTED": ("publish", "state.json + pull-requests.json"),
+            "PUBLISHING": ("publish", "state.json + remote refs"),
+        }
+        if stage in options:
+            cmd, files = options[stage]
+            print("Review:", files)
+            print(f"python flow.py {cmd} {a.key} --approve {s['approval']}", end="")
+            print(
+                f' --config "{path}"'
+                if path.name != "repos.local.json" or path.parent != Path.cwd()
+                else ""
+            )
+        return 2 if stage in ("FAILED", "BLOCKED", "QUESTIONS") else 0
+    finally:
+        lock.unlink()
 
-if __name__=='__main__':
-    main()
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except ValidationError as exc:
+        print("Invalid configuration:", exc.errors(include_input=False), file=sys.stderr)
+        sys.exit(1)
+    except (EOFError, ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
+        print("Stopped:", exc, file=sys.stderr)
+        sys.exit(1)
