@@ -46,7 +46,8 @@ class Intent(Contract):
     goal: Text
     constraints: list[Text]
     acceptance: list[Criterion] = Field(max_length=25)
-    questions: list[Text]
+    assumptions: list[Text] = Field(default_factory=list)
+    questions: list[Text] = Field(default_factory=list)
 
 
 class Change(Contract):
@@ -60,7 +61,8 @@ class Change(Contract):
 class Plan(Contract):
     changes: list[Change]
     risks: list[Text]
-    questions: list[Text]
+    assumptions: list[Text] = Field(default_factory=list)
+    questions: list[Text] = Field(default_factory=list)
 
 
 class Edit(Contract):

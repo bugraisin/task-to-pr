@@ -1,0 +1,2470 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Piksel Ofis · Görev yönetimi</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #131619;
+        --ink: #f4f4ee;
+        --sun: #ffcf72;
+        --faint: #a5afb8;
+        --jade: #7de0b5;
+        --red: #ff9992;
+        --line: #343a40;
+        --card: #202429;
+        --deep: #191d21;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          14px/1.45 system-ui,
+          Segoe UI,
+          sans-serif;
+        color: var(--ink);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input,
+      textarea,
+      .btn {
+        border: 1px solid #424a52;
+        border-radius: 8px;
+        padding: 10px 13px;
+        background: #292e34;
+      }
+      button,
+      .btn,
+      summary,
+      select,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button,
+      .btn {
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: background 0.15s;
+      }
+      .btn {
+        text-decoration: none;
+      }
+      button:hover,
+      .btn:hover {
+        background: #373e45;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--sun);
+        outline-offset: 2px;
+      }
+      button.primary {
+        background: var(--sun);
+        border-color: var(--sun);
+        color: #24211e;
+      }
+      button.primary:hover {
+        background: #ffde99;
+      }
+      button.quiet {
+        padding: 6px 8px;
+        border-color: transparent;
+        background: transparent;
+        color: #bac4ce;
+      }
+      button.quiet:hover {
+        background: #343a40;
+        color: white;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        background: #15191d;
+        padding: 11px 12px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 77px;
+        display: block;
+        line-height: 1.4;
+        margin-top: 7px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #89949c;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--sun);
+        width: 17px;
+        height: 17px;
+        flex: none;
+        margin: 2px 0;
+      }
+      :focus {
+        outline-color: var(--sun);
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      nav,
+      header,
+      .row,
+      .spread,
+      .tag,
+      .brand,
+      .mode,
+      .line,
+      .feed,
+      .cardhead,
+      .tabs,
+      .chip,
+      .badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .spread,
+      .cardhead,
+      header {
+        justify-content: space-between;
+      }
+      header {
+        height: 74px;
+        border-bottom: 1px solid var(--line);
+        padding: 0 2.6vw;
+        background: #171a1e;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 730;
+        letter-spacing: -0.6px;
+      }
+      .brand svg {
+        width: 36px;
+        height: 34px;
+        stroke: none;
+      }
+      .brand small {
+        margin-left: 8px;
+        border-left: 1px solid #41454a;
+        padding-left: 18px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .mode {
+        border-radius: 9px;
+        background: #101214;
+        padding: 4px;
+        border: 1px solid #34383c;
+        gap: 1px;
+      }
+      .mode button {
+        padding: 7px 13px;
+        border: none;
+        background: none;
+        color: #a9b0b7;
+        border-radius: 6px;
+      }
+      .mode .selected {
+        background: #32373c;
+        color: white;
+      }
+      .dot {
+        display: inline-block;
+        border-radius: 50%;
+        width: 7px;
+        height: 7px;
+        flex: none;
+        background: currentColor;
+      }
+      .selected#demo .dot {
+        color: var(--sun);
+      }
+      .selected#real .dot {
+        color: var(--jade);
+      }
+      main {
+        display: grid;
+        grid-template-columns: clamp(230px, 20vw, 285px) minmax(0, 1fr) clamp(
+            338px,
+            30vw,
+            490px
+          );
+        gap: 18px;
+        margin: 23px auto;
+        max-width: 1690px;
+        padding: 0 2.5vw;
+        align-items: start;
+      }
+      section,
+      aside,
+      article {
+        min-width: 0;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .spacer {
+        padding: 20px;
+      }
+      .cardhead {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+        min-height: 57px;
+      }
+      .cardhead strong {
+        letter-spacing: -0.3px;
+        font-size: 15px;
+      }
+      .cardhead .quiet {
+        margin: -6px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-weight: 690;
+        font-size: 24px;
+        letter-spacing: -0.65px;
+        line-height: 1.23;
+        margin: 11px 0 10px;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 680;
+        letter-spacing: -0.35px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      p {
+        color: #bbc3ca;
+        line-height: 1.55;
+        white-space: pre-line;
+      }
+      small,
+      .small {
+        color: var(--faint);
+        font-size: 12px;
+      }
+      b {
+        font-weight: 640;
+      }
+      .mono,
+      code,
+      time,
+      .key {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+      }
+      code {
+        color: #e1daba;
+      }
+      .key {
+        font-weight: 700;
+        font-size: 13px;
+        color: #e9ebed;
+      }
+      .dim {
+        color: var(--faint);
+      }
+      .sun {
+        color: var(--sun);
+      }
+      .green {
+        color: var(--jade);
+      }
+      .error {
+        color: var(--red);
+      }
+      .blue {
+        color: #85ccf2;
+      }
+      .purple {
+        color: #bbabff;
+      }
+      .pill,
+      .badge,
+      .chip {
+        border-radius: 6px;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 560;
+        width: max-content;
+        max-width: 100%;
+      }
+      .pill {
+        background: #333a40;
+        color: #bbc4cd;
+        padding: 2px 7px;
+      }
+      .badge {
+        gap: 6px;
+        padding: 5px 8px;
+        line-height: 1.3;
+        background: color-mix(in srgb, currentColor 10%, transparent);
+      }
+      .badge .dot {
+        height: 6px;
+        width: 6px;
+      }
+      #queue {
+        padding: 7px;
+        max-height: 65vh;
+        overflow: auto;
+      }
+      .queueItem {
+        background: none;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        width: 100%;
+        display: block;
+        text-align: left;
+        padding: 13px;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+      .queueItem:last-child {
+        margin-bottom: 0;
+      }
+      .queueItem b {
+        display: block;
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 6px 0 9px;
+        font-weight: 570;
+        overflow-wrap: anywhere;
+      }
+      .queueItem:hover {
+        background: #292e34;
+      }
+      .queueItem.sel {
+        background: #38342d;
+        border-color: #8a7146;
+      }
+      .queueItem.sel .key {
+        color: var(--sun);
+      }
+      .queueItem .badge {
+        background: none;
+        padding: 0;
+      }
+      .queueItem small {
+        font: 11px monospace;
+      }
+      .pad {
+        padding: 13px;
+      }
+      .filter {
+        padding: 14px 13px 0;
+      }
+      .filter input {
+        padding: 9px 11px;
+        font-size: 13px;
+      }
+      .wide {
+        width: 100%;
+      }
+      .help {
+        margin: 15px 4px;
+        line-height: 1.6;
+      }
+      .help b {
+        display: block;
+        color: #c5ccd2;
+        margin-bottom: 3px;
+      }
+      #middle,
+      #right {
+        display: grid;
+        gap: 16px;
+      }
+      .heading {
+        padding: 20px 22px 17px;
+      }
+      .heading .small {
+        font-size: 13px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+      }
+      .heading .key {
+        color: var(--sun);
+      }
+      .tracker {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        padding: 2px 20px 19px;
+        gap: 5px;
+      }
+      .tracker div {
+        text-align: center;
+        font-size: 11px;
+        color: #969fa7;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tracker div:before {
+        content: "";
+        height: 4px;
+        background: #3b4249;
+        display: block;
+        border-radius: 3px;
+        margin-bottom: 7px;
+      }
+      .tracker .here {
+        color: var(--sun);
+        font-weight: 600;
+      }
+      .tracker .past {
+        color: var(--jade);
+      }
+      .tracker .past:before {
+        background: var(--jade);
+      }
+      .tracker .here:before {
+        background: var(--sun);
+      }
+      .tabs {
+        border-top: 1px solid var(--line);
+        gap: 20px;
+        padding: 0 20px;
+        overflow-x: auto;
+      }
+      .tabs button {
+        padding: 13px 0 12px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--faint);
+        border-radius: 0;
+        background: none;
+        white-space: nowrap;
+      }
+      .tabs button.active {
+        color: var(--sun);
+        border-bottom-color: var(--sun);
+      }
+      #middle > article:last-child {
+        overflow: clip;
+      }
+      #middle .actionbar {
+        position: sticky;
+        bottom: 0;
+        box-shadow: 0 -4px 12px #10111240;
+      }
+      .work {
+        padding: 21px 22px;
+      }
+      .work > p,
+      .dialogbody > p {
+        margin: 7px 0 14px;
+        font-size: 13px;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .actionbar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 15px 20px;
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+        background: #1c2024;
+      }
+      .field {
+        display: block;
+        font-size: 14px;
+        margin: 17px 0 6px;
+        color: #e8ebee;
+        font-weight: 550;
+      }
+      .field textarea {
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .field .num {
+        margin-right: 8px;
+        font: 12px monospace;
+        color: var(--sun);
+      }
+      .scope {
+        border: 1px solid #3f464d;
+        border-radius: 9px;
+        display: flex;
+        gap: 12px;
+        padding: 13px;
+        background: #1a1e22;
+        cursor: pointer;
+      }
+      .scope:has(:checked) {
+        border-color: #796948;
+        background: #2c2b28;
+      }
+      .scope > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .scope p {
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .scope b,
+      .scope small,
+      .wrap {
+        overflow-wrap: anywhere;
+      }
+      .scope small {
+        display: block;
+        margin-top: 3px;
+      }
+      .task-option {
+        font-weight: 400;
+      }
+      .scope.checked {
+        border-color: #8a7146;
+      }
+      details {
+        padding: 12px 14px;
+        border: 1px solid #3b4147;
+        border-radius: 8px;
+        margin-top: 12px;
+        background: #1a1e22;
+        overflow-wrap: anywhere;
+      }
+      summary {
+        font-weight: 600;
+        font-size: 13px;
+        color: #dfe5e9;
+      }
+      details p {
+        margin: 8px 0 0;
+        font-size: 13px;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        border: 1px solid #42494f;
+        background: #282e34;
+        font: 12px monospace;
+        color: #ced6de;
+        overflow-wrap: anywhere;
+        white-space: normal;
+        padding: 5px 9px;
+        gap: 6px;
+      }
+      .chip.on {
+        color: var(--jade);
+        background: #203b35;
+        border-color: #336358;
+      }
+      .chip svg {
+        width: 14px;
+        height: 14px;
+      }
+      pre {
+        margin: 10px 0 0;
+        padding: 11px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        font:
+          12px/1.65 ui-monospace,
+          Consolas,
+          monospace;
+        background: #121518;
+        color: #cdd6db;
+        max-height: 360px;
+      }
+      .addLine {
+        color: #8ce4af;
+        background: #233b30;
+        display: block;
+      }
+      .delLine {
+        color: #fc9e96;
+        background: #3e2729;
+        display: block;
+      }
+      .warn,
+      .infobox {
+        border-radius: 8px;
+        border: 1px solid #73523c;
+        background: #3a2d25;
+        padding: 11px 13px;
+        font-size: 13px;
+        color: #ffd393;
+        margin: 12px 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .infobox {
+        background: #1d3430;
+        color: #93e3c3;
+        border-color: #34564d;
+      }
+      #office {
+        display: block;
+        width: 100%;
+        aspect-ratio: 512/314;
+        border: 0;
+        background: #121719;
+      }
+      .livecard .cardhead {
+        border: none;
+      }
+      .livebody {
+        padding: 15px 17px 18px;
+      }
+      .livebody p {
+        font-size: 13px;
+        margin: 7px 0 12px;
+      }
+      .livebody .row {
+        gap: 8px;
+      }
+      .livebody .avatar {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        background: var(--sun);
+      }
+      .feed {
+        padding: 12px 0;
+        font-size: 12px;
+        gap: 12px;
+        align-items: flex-start;
+        position: relative;
+      }
+      .feed + .feed {
+        border-top: 1px solid var(--line);
+      }
+      .feed p {
+        color: #dee3e7;
+        margin-top: 2px;
+      }
+      .feed span {
+        color: var(--faint);
+      }
+      .feed > div {
+        flex: 1;
+      }
+      .feed .dot {
+        margin-top: 6px;
+        color: #6f7d87;
+      }
+      .feed:first-child .dot {
+        color: var(--sun);
+      }
+      .feed time {
+        font-size: 11px;
+        color: #aeb8bf;
+        padding-top: 1px;
+      }
+      #history {
+        padding: 3px 17px;
+        max-height: 350px;
+        overflow: auto;
+      }
+      .cell {
+        padding: 12px;
+        background: #191d21;
+        border: 1px solid #353c42;
+        border-radius: 8px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .cell p {
+        font-size: 13px;
+        margin: 6px 0;
+      }
+      .empty {
+        text-align: center;
+        padding: 38px 17px;
+      }
+      .empty h2 {
+        margin: 8px 0;
+      }
+      .empty p {
+        margin-bottom: 18px;
+      }
+      .empty .big {
+        font-size: 30px;
+      }
+      dialog {
+        color: inherit;
+        background: var(--card);
+        padding: 0;
+        max-height: 90vh;
+        width: min(560px, 94vw);
+        border: 1px solid #4b545e;
+        border-radius: 14px;
+        box-shadow: 0 18px 80px #05080c99;
+      }
+      dialog::backdrop {
+        background: #05090cc7;
+        backdrop-filter: blur(4px);
+      }
+      .dialogbody {
+        padding: 20px;
+      }
+      .dialogbody .stack {
+        max-height: 40vh;
+        overflow: auto;
+      }
+      .dialogbody h2 {
+        margin-bottom: 9px;
+      }
+      .dialogbody .row {
+        margin: 13px 0;
+      }
+      .dialogbody .row button {
+        white-space: nowrap;
+      }
+      dialog footer {
+        position: sticky;
+        bottom: 0;
+      }
+      .alert {
+        color: var(--red);
+        font-size: 13px;
+        padding-top: 10px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 90%;
+        padding: 13px 20px;
+        background: #ffe0a0;
+        color: #251f18;
+        font-weight: 580;
+        border: 1px solid #ffce7c;
+        border-radius: 9px;
+        box-shadow: 0 5px 25px #0006;
+        z-index: 8;
+        white-space: pre-line;
+      }
+      h1,
+      h2,
+      p,
+      code,
+      .feed > * {
+        overflow-wrap: anywhere;
+      }
+      .spin {
+        height: 14px;
+        width: 14px;
+        border: 2px solid #ffffff45;
+        border-top-color: #ffcf72;
+        border-radius: 50%;
+        animation: rotate 1s linear infinite;
+      }
+      @keyframes rotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 1130px) {
+        main {
+          grid-template-columns: 216px minmax(0, 1fr) 300px;
+          gap: 12px;
+          padding: 0 14px;
+        }
+        .heading,
+        .work {
+          padding: 16px;
+        }
+        .spacer {
+          padding: 14px;
+        }
+        .tabs {
+          gap: 14px;
+          padding: 0 14px;
+        }
+        .actionbar {
+          padding: 13px;
+        }
+        .tracker {
+          padding: 0 10px 15px;
+        }
+      }
+      @media (max-width: 970px) {
+        main {
+          grid-template-columns: 225px minmax(0, 1fr);
+        }
+        #left {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        #middle {
+          grid-column: 2;
+          grid-row: 1/3;
+        }
+        #right {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .brand small {
+          display: none;
+        }
+        #queue {
+          max-height: 310px;
+        }
+        .help {
+          display: none;
+        }
+        .feed time {
+          display: none;
+        }
+        .tabs {
+          gap: 13px;
+        }
+      }
+      @media (max-width: 710px) {
+        header {
+          height: 62px;
+          padding: 0 12px;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 30px;
+        }
+        .mode button {
+          font-size: 12px;
+          padding: 6px 9px;
+        }
+        .mode {
+          gap: 0;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          margin: 13px auto;
+          padding: 0 10px;
+        }
+        #left,
+        #middle,
+        #right {
+          width: 100%;
+          gap: 12px;
+        }
+        .filter {
+          display: none;
+        }
+        #queue {
+          display: flex;
+          gap: 6px;
+          overflow: auto;
+          max-height: none;
+        }
+        .queueItem {
+          min-width: 174px;
+          margin: 0;
+        }
+        .queueItem b {
+          font-size: 12px;
+          max-width: 150px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .queueItem small {
+          display: none;
+        }
+        .cardhead {
+          padding: 12px 14px;
+          min-height: 45px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .tabs {
+          gap: 16px;
+        }
+        .tabs button {
+          font-size: 12px;
+        }
+        .tabs {
+          overflow: auto;
+        }
+        #queue .empty {
+          padding: 10px 8px;
+        }
+        .actionbar .primary {
+          flex: 1;
+        }
+        .feed time {
+          display: block;
+        }
+        .tracker div {
+          font-size: 10px;
+        }
+        .tools {
+          display: none;
+        }
+        .dialogbody {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 30" shape-rendering="crispEdges">
+          <path fill="#ffc865" d="M3 10h22v2h5v10h-6v3H5v-3H3z" />
+          <path fill="#151719" d="M25 15h2v4h-2z" />
+          <path fill="#f19a48" d="M5 22h19v3H5zM2 27h25v2H2z" />
+          <path
+            fill="#fff5ce"
+            d="M7 8V4h2V1h2v4H9v3zm7 0V5h2V1h2v5h-2v2zM6 12h3v5H6z"
+          /></svg
+        >Piksel Ofis<small>Görev yönetimi</small>
+      </div>
+      <div class="row">
+        <small id="connection" class="tools"></small>
+        <div class="mode">
+          <button id="demo"><i class="dot"></i>Demo</button
+          ><button id="real"><i class="dot"></i>Canlı</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside id="left">
+        <div class="panel">
+          <div class="cardhead">
+            <strong>Görevler <span class="pill" id="total">0</span></strong
+            ><button id="pick" class="primary">＋ Ekle</button>
+          </div>
+          <div class="filter">
+            <input
+              type="search"
+              placeholder="Görev ara…"
+              id="filter"
+              aria-label="Görev ara"
+            />
+          </div>
+          <div id="queue"></div>
+        </div>
+        <div class="small help" id="guide"></div>
+      </aside>
+      <section id="middle"></section>
+      <aside id="right">
+        <div class="panel livecard">
+          <div class="cardhead">
+            <strong>Ofiste şimdi</strong
+            ><button
+              id="expand"
+              class="quiet"
+              title="Ofisi büyüt"
+              aria-label="Ofisi büyüt"
+            ></button>
+          </div>
+          <iframe
+            id="office"
+            sandbox="allow-scripts"
+            title="Piksel ofis animasyonu"
+          ></iframe>
+          <div class="livebody" id="scene"></div>
+        </div>
+        <div class="panel">
+          <div class="cardhead">
+            <strong>Hareketler</strong
+            ><span class="pill" id="eventCount"></span>
+          </div>
+          <div id="history"></div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div role="status" class="toast" id="toast" hidden></div>
+    <script>
+      "use strict";
+      const $ = (k) => document.getElementById(k);
+      const sceneData = __SCENE_SOURCE__;
+      const esc = (v) =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const icon = (path) =>
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+        path +
+        '"/></svg>';
+      const branch = icon(
+        "M6 3v13m0 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 15c0-5 12-2 12-8m0 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
+      );
+      $("expand").innerHTML = icon("M4 9V4h5 M15 4h5v5 M4 15v5h5 M20 15v5h-5");
+      let access = new URLSearchParams(location.hash.slice(1)).get("session");
+      if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+        if (access) {
+          sessionStorage.setItem("session", access);
+          history.replaceState(null, "", "/");
+        }
+        access = sessionStorage.getItem("session");
+      } else access = null;
+      const stages = {
+        NEW: ["Kapsam seç", "dim", 0],
+        QUESTIONS: ["Kapsamı kontrol et", "sun", 0],
+        PLANNED: ["Plan onayı", "sun", 1],
+        PREPARING: ["Hazırlık", "blue", 2],
+        EDITING: ["Düzenleme", "blue", 2],
+        PATCHED: ["Test onayı", "sun", 3],
+        FAILED: ["Test hatası", "error", 3],
+        BLOCKED: ["İnceleme engeli", "error", 4],
+        REVIEWED: ["Commit onayı", "sun", 4],
+        COMMITTING: ["Commit", "blue", 4],
+        COMMITTED: ["Yayın onayı", "purple", 5],
+        PUBLISHING: ["Yayın", "blue", 5],
+        AWAITING_HUMAN_REVIEW: ["PR açıldı", "green", 5],
+        ERROR: ["Hata", "error", 0],
+      };
+      const roles = [
+          "analyst",
+          "planner",
+          "engineer",
+          "verifier",
+          "reviewer",
+          "author",
+        ],
+        names = [
+          "Analyst",
+          "Planner",
+          "Engineer",
+          "Verifier",
+          "Reviewer",
+          "PR Author",
+        ];
+      const verbs = [
+        "Kabul kriterleri çıkarılıyor",
+        "Etki analizi yapılıyor",
+        "Kod ve testler yazılıyor",
+        "Test kanıtları inceleniyor",
+        "Kod gözden geçiriliyor",
+        "PR açıklaması hazırlanıyor",
+      ];
+      const labels = {
+        INTAKE: "Jira kaydı okunuyor",
+        ROUTING: "Bağımlılıklar taranıyor",
+        PREPARING: "Branch hazırlanıyor",
+        TESTING: "Test çalışıyor",
+        EDITING: "Değişiklikler uygulanıyor",
+        STOPPED: "Durduruldu",
+        ERROR: "İşlem durdu",
+      };
+      const label = (e) =>
+        labels[e?.stage] ||
+        stages[e?.stage]?.[0] ||
+        verbs[roles.indexOf(e?.role)] ||
+        "Hazır";
+      const pill = (s, job) => {
+        let [title, color] = stages[s] || stages.NEW;
+        if (job) {
+          title = job.pending ? "Sırada" : "İşleniyor";
+          color = "blue";
+        }
+        return (
+          '<span class="badge ' +
+          color +
+          '"><i class="dot"></i>' +
+          title +
+          "</span>"
+        );
+      };
+      const list = (data, fn) => data.map(fn).join("");
+      const chips = (arr, active) =>
+        '<div class="chips">' +
+        list(
+          arr,
+          (n) =>
+            '<span class="chip ' +
+            (n === active ? "on" : "") +
+            '">' +
+            branch +
+            esc(n) +
+            "</span>",
+        ) +
+        "</div>";
+      let selected = "",
+        page = "action",
+        board = { tasks: [], repos: {} },
+        item = null,
+        online = !!access,
+        lastRev = "",
+        drafts = {},
+        busy = false,
+        popTimer,
+        lastRequest = 0;
+      function toast(msg) {
+        $("toast").hidden = false;
+        $("toast").textContent = msg;
+        clearTimeout(popTimer);
+        popTimer = setTimeout(() => ($("toast").hidden = true), 5200);
+      }
+      const modal = $("dialog");
+      function popup(title, body, actions = "") {
+        modal.innerHTML =
+          '<div class="cardhead"><strong>' +
+          esc(title) +
+          '</strong><button class="quiet" id="dismiss" aria-label="Kapat">✕</button></div><div class="dialogbody">' +
+          body +
+          '<div class="alert" role="alert" id="problem"></div></div>' +
+          (actions ? '<footer class="actionbar">' + actions + "</footer>" : "");
+        $("dismiss").onclick = () => modal.close();
+        if (!modal.open) modal.showModal();
+      }
+      const cmd = (act, text, primary = true) =>
+        '<button data-act="' +
+        act +
+        '" class="' +
+        (primary ? "primary" : "") +
+        '">' +
+        esc(text) +
+        "</button>";
+      async function api(op, data = {}) {
+        const res = await fetch("/api/board", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Office": access },
+          body: JSON.stringify({ op, ...data }),
+          cache: "no-store",
+        });
+        const result = await res.json();
+        if (!res.ok) throw Error(result.error || "Bağlantı hatası");
+        return result;
+      }
+      const fixtures = [
+        [
+          "DEMO-42",
+          "Cihaz durumlarına Kısıtlı seçeneği ekle",
+          "Cihazın hizmet verdiği ancak performansının düştüğü durumları operatör ekranında ayırt et.",
+          ["model", "viewer"],
+        ],
+        [
+          "MAP-108",
+          "Harita etiketlerini güncelle",
+          "Harita üzerindeki gösterim seviyelerini kullanıcı tercihlerine göre değiştir.",
+          ["geo-api", "viewer"],
+        ],
+        [
+          "APP-217",
+          "Oturum süresini düzenle",
+          "Oturum süresini aşan kullanıcılara açıklayıcı uyarı göster.",
+          ["auth-service"],
+        ],
+        [
+          "MAP-132",
+          "Katman filtresini kaydet",
+          "Operatörün son katman seçimini sakla.",
+          ["viewer", "geo-api"],
+        ],
+        [
+          "UI-318",
+          "Liste görünümüne arama ekle",
+          "Kayıtları cihaz adına göre daralt.",
+          ["viewer"],
+        ],
+        [
+          "APP-322",
+          "Kullanıcı izinlerini doğrula",
+          "Salt okunur kullanıcılar için izin kontrollerini güncelle.",
+          ["auth-service", "model"],
+        ],
+      ];
+      const fakeRepos = Object.fromEntries(
+        ["model", "viewer", "geo-api", "auth-service"].map((n) => [
+          n,
+          {
+            slug: n,
+            base: "develop",
+            project: "DEMO",
+            deps: n === "viewer" ? ["model"] : [],
+            tests: { unit: ["mvn", "test"] },
+          },
+        ]),
+      );
+      function fixture(key) {
+        let [k, summary, description, scope] = fixtures.find(
+          (f) => f[0] === key,
+        ) || [
+          key,
+          "Örnek Jira görevi",
+          "Elle eklenmiş demo kaydı.",
+          ["viewer"],
+        ];
+        return {
+          key: k,
+          issue: { key: k, summary, description },
+          summary,
+          scope: [...scope],
+          stage: "NEW",
+          suggestions: Object.fromEntries(
+            scope.map((s, i) => [s, [i ? "Bağımlılık" : "Jira bileşeni"]]),
+          ),
+          events: [],
+          dialogue: [],
+          questions: [],
+          round: 0,
+          revision: 0,
+        };
+      }
+      function pushEvent(d, stage, role, repo) {
+        d.events.push({
+          stage,
+          role,
+          repo,
+          repos: d.scope,
+          at: new Date().toISOString(),
+        });
+      }
+      function planDemo(d) {
+        d.stage = "PLANNED";
+        d.questions =
+          d.key === "DEMO-42"
+            ? ["Kısıtlı durumu için farklı bir etiket ister misin?"]
+            : [];
+        d.intent = {
+          goal: d.issue.summary,
+          assumptions: [
+            d.key === "DEMO-42"
+              ? "Mevcut durum kodları korunacak. Yeni durum arayüzde “Kısıtlı” olarak gösterilecek."
+              : "Mevcut ayarlar ve diğer ekranların davranışı korunacak.",
+          ],
+          acceptance: [
+            {
+              id: "AC-1",
+              behavior: d.dialogue.at(-1)?.answer || d.issue.description,
+            },
+          ],
+        };
+        d.plan = {
+          changes: d.scope.map((n) => ({
+            repo: n,
+            files:
+              n === "viewer"
+                ? ["src/StatusView.ts", "test/StatusView.spec.ts"]
+                : ["src/Service.java", "test/ServiceTest.java"],
+            rationale:
+              n === "viewer"
+                ? "Kullanıcıya gösterilen etiketi ve testi güncelle."
+                : "İş kuralını ve regresyon testlerini güncelle.",
+            checks: { "AC-1": "unit" },
+          })),
+          risks: ["Bağımlı bileşenlerle uyumluluğu kontrol et."],
+        };
+        pushEvent(d, d.stage, "planner");
+      }
+      const draftsKey = "task-board-demo-3a";
+      function storeDemo() {
+        try {
+          localStorage.setItem(
+            draftsKey,
+            JSON.stringify(demos, (key, value) =>
+              key === "job" ? null : value,
+            ),
+          );
+        } catch {}
+      }
+      function initial() {
+        let d = fixtures.slice(0, 3).map((f) => fixture(f[0]));
+        pushEvent(d[0], "INTAKE", "analyst");
+        pushEvent(d[0], "ROUTING", "planner");
+        planDemo(d[0]);
+        return d;
+      }
+      let demos;
+      try {
+        demos = JSON.parse(localStorage.getItem(draftsKey));
+      } catch {}
+      if (!Array.isArray(demos)) demos = initial();
+      function demoAction(d, a, data) {
+        if (a === "plan") {
+          d.scope = data.scope;
+          (data.answers || []).forEach(
+            (answer, i) =>
+              answer.trim() &&
+              d.dialogue.push({ question: d.questions[i], answer }),
+          );
+          if (data.feedback)
+            d.dialogue.push({
+              question: "Operatör notu",
+              answer: data.feedback,
+            });
+          planDemo(d);
+          return finishDemo(d);
+        }
+        if (["implement", "repair", "revise"].includes(a)) {
+          d.round++;
+          d.stage = "PATCHED";
+          if (data.feedback) (d.revisions ??= []).push(data.feedback);
+          delete d.tests;
+          delete d.matrix;
+          delete d.failures;
+          delete d.reviews;
+          delete d.drafts;
+          d.diffs = Object.fromEntries(
+            d.plan.changes.map((c) => [
+              c.repo,
+              "--- " +
+                c.files[0] +
+                "\n+++ " +
+                c.files[0] +
+                "\n@@ örnek değişiklik @@\n- return previousValue;\n+ return updatedValue;\n+ // " +
+                d.summary +
+                "\n+++ " +
+                c.files[1] +
+                "\n+ assertEquals(expected, actual);",
+            ]),
+          );
+        }
+        if (a === "verify") {
+          d.stage =
+            d.key === "DEMO-42" && d.round === 1 ? "FAILED" : "REVIEWED";
+          d.matrix = d.scope.map((n, i) => ({
+            ac: "AC-1",
+            repo: n,
+            suite: "unit",
+            exit: i === d.scope.length - 1 && d.stage === "FAILED" ? 1 : 0,
+          }));
+          if (d.stage === "FAILED") {
+            d.failures = {
+              unit: "Beklenen değer Kısıtlı. Mevcut etiket güncellenmedi.",
+            };
+          } else {
+            d.drafts = Object.fromEntries(
+              d.scope.map((n) => [
+                n,
+                {
+                  title: d.key + " " + d.summary,
+                  description: "AC-1 • Yerel test geçti.",
+                },
+              ]),
+            );
+            d.reviews = {
+              reviewer: { findings: [] },
+              verifier: { findings: [] },
+            };
+          }
+        }
+        if (a === "commit") {
+          d.stage = "COMMITTED";
+          d.commits = Object.fromEntries(
+            d.scope.map((n, i) => [n, "demo-commit-" + (i + 1)]),
+          );
+        }
+        if (a === "publish") {
+          d.stage = "AWAITING_HUMAN_REVIEW";
+          d.prs = Object.fromEntries(
+            d.scope.map((n, i) => [n, "Örnek PR #" + (42 + i)]),
+          );
+        }
+        if (a === "refresh") d.stage = "PATCHED";
+        finishDemo(d, true);
+      }
+      function finishDemo(d, emit = false) {
+        d.job = null;
+        d.revision++;
+        if (emit)
+          pushEvent(
+            d,
+            d.stage,
+            roles[stages[d.stage][2]],
+            d.stage === "FAILED" ? d.scope.at(-1) : null,
+          );
+        storeDemo();
+      }
+      const activeStages = ["NEW", "QUESTIONS", "PLANNED"];
+      const group = (title, body, opened = false) =>
+        "<details " +
+        (opened ? "open" : "") +
+        "><summary>" +
+        esc(title) +
+        "</summary>" +
+        body +
+        "</details>";
+      const para = (v) => "<p>" + esc(v) + "</p>";
+      const cell = (v) => '<div class="cell">' + v + "</div>";
+      const stack = (v) => '<div class="stack">' + v + "</div>";
+      const namesOf = (d) =>
+        d.plan?.changes.map((c) => c.repo) ||
+        d.scope ||
+        Object.keys(d.suggestions || {});
+      const bullets = (arr) => list(arr || [], (v) => para("• " + v));
+      const entries = (o) => Object.entries(o || {});
+      function draft() {
+        const key = JSON.stringify([
+          online,
+          item.key,
+          item.revision,
+          item.issueRevision,
+        ]);
+        return (drafts[key] ??= {
+          scope: [...(item.scope || Object.keys(item.suggestions || {}))],
+          answers: (item.questions || []).map(() => ""),
+          feedback: "",
+        });
+      }
+      function renderQueue() {
+        let filter = $("filter").value.trim().toLocaleLowerCase("tr");
+        let tasks = board.tasks.filter((d) =>
+          [d.key, d.summary, ...(d.scope || [])]
+            .join(" ")
+            .toLocaleLowerCase("tr")
+            .includes(filter),
+        );
+        $("total").textContent = board.tasks.length;
+        $("queue").innerHTML =
+          list(
+            tasks,
+            (d) =>
+              '<button class="queueItem ' +
+              (d.key === selected ? "sel" : "") +
+              '" data-key="' +
+              esc(d.key) +
+              '"><span class="spread"><span class="key">' +
+              esc(d.key) +
+              "</span><small>" +
+              esc(d.event?.repo || d.events?.at(-1)?.repo || "") +
+              "</small></span><b>" +
+              esc(d.summary) +
+              "</b>" +
+              pill(d.error ? "ERROR" : d.stage, d.job) +
+              "</button>",
+          ) ||
+          '<div class="empty dim">' +
+            (filter ? "Eşleşme yok" : "Henüz görev yok") +
+            "</div>";
+        $("connection").textContent = online
+          ? board.pilot
+            ? "Sentetik pilot"
+            : board.driver + " · yerel oturum"
+          : "Örnek veriler";
+        $("demo").classList.toggle("selected", !online);
+        $("real").classList.toggle("selected", online);
+        $("guide").innerHTML = online
+          ? "<b>Yerel oturum</b>Her görev ayrı yürütülür. Kuyruktaki işlemler sırayla çalışır."
+          : '<b>Demo modu</b>İşlemler bu tarayıcıda canlandırılır. Jira, Git ve model bağlantısı kullanılmaz.<br><button class="quiet" data-act="reset">Demoyu sıfırla</button>';
+      }
+      function syncScene() {
+        let d = item,
+          events = d?.events || [],
+          e = events.at(-1);
+        let role = e?.role || roles[stages[d?.stage]?.[2] || 0],
+          status =
+            d?.error || ["FAILED", "BLOCKED"].includes(d?.stage)
+              ? "Hata"
+              : d?.job && !d.job.pending
+                ? "Çalışıyor"
+                : d?.stage === "AWAITING_HUMAN_REVIEW"
+                  ? "Son kayıt"
+                  : "Onay bekliyor";
+        $("office").contentWindow?.postMessage(
+          { kind: "taskpr-scene", items: events, role: d ? role : "", status },
+          "*",
+        );
+        $("eventCount").textContent = events.length;
+        $("history").innerHTML =
+          list(
+            events.slice().reverse(),
+            (ev) =>
+              '<div class="feed"><i class="dot"></i><div><span>' +
+              esc(names[roles.indexOf(ev.role)] || "Sistem") +
+              (ev.repo ? " · " + esc(ev.repo) : "") +
+              "</span><p>" +
+              esc(label(ev)) +
+              "</p></div><time>" +
+              esc(
+                new Date(ev.at).toLocaleTimeString("tr-TR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                }),
+              ) +
+              "</time></div>",
+          ) || '<div class="pad dim">Henüz işlem yok.</div>';
+        $("scene").innerHTML = d
+          ? '<div class="spread"><span class="row"><i class="avatar"></i><b>' +
+            esc(names[roles.indexOf(role)]) +
+            '</b></span><span class="key">' +
+            esc(d.key) +
+            "</span></div>" +
+            para(
+              d.job?.pending
+                ? "Kuyrukta"
+                : d.error || (e ? label(e) : "Kapsam seçimini bekliyor"),
+            ) +
+            chips(d.job && e?.repos?.length ? e.repos : namesOf(d), e?.repo)
+          : para("Başlamak için bir görev ekle.");
+      }
+      window.addEventListener("message", (e) => {
+        if (
+          e.source === $("office").contentWindow &&
+          e.data?.kind === "office-ready"
+        )
+          syncScene();
+      });
+      $("office").srcdoc = sceneData;
+      $("expand").onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await $("office").requestFullscreen();
+        } catch {
+          toast("Tarayıcı tam ekranı desteklemiyor.");
+        }
+      };
+      function repoPicker(edit) {
+        const s = draft().scope;
+        return stack(
+          list(
+            entries(board.repos),
+            ([n, r]) =>
+              '<label class="scope"><input type="checkbox" name="repo" value="' +
+              esc(n) +
+              '" ' +
+              (s.includes(n) ? "checked " : "") +
+              (edit ? "" : "disabled") +
+              '><div><div class="spread"><b>' +
+              esc(n) +
+              "</b><code>" +
+              esc(r.base) +
+              "</code></div><small>" +
+              esc(
+                r.project +
+                  "/" +
+                  r.slug +
+                  (r.deps?.length
+                    ? " · Bağımlı olduğu repo: " + r.deps.join(", ")
+                    : ""),
+              ) +
+              "</small>" +
+              (item.suggestions[n]
+                ? para("Öneri · " + item.suggestions[n].join(", "))
+                : "") +
+              "</div></label>",
+          ),
+        );
+      }
+      function note(
+        title = "Eklemek istediğin bir şey var mı?",
+        placeholder = "İsteğe bağlı. Kısa bir cümle yeterli.",
+      ) {
+        return (
+          '<label class="field">' +
+          esc(title) +
+          '<textarea id="note" maxlength="5000" placeholder="' +
+          esc(placeholder) +
+          '">' +
+          esc(draft().feedback) +
+          "</textarea></label>"
+        );
+      }
+      function editor() {
+        const qs = item.questions || [];
+        return (
+          "<h2>" +
+          (item.stage === "NEW" ? "Görevi planla" : "Planı düzenle") +
+          "</h2>" +
+          para(
+            "Analist Jira kaydından ve varsa notundan bir plan çıkarır. Kod değişmeden önce planı inceleyebilirsin.",
+          ) +
+          (item.stage === "QUESTIONS"
+            ? '<div class="warn">Planlayıcı seçili kaynaklardan uygulanabilir bir değişiklik çıkaramadı. Repo seçimini kontrol edip tekrar dene.</div>'
+            : "") +
+          note(
+            "Analiste not",
+            "Örn. Sadece arayüzdeki etiketi değiştir. (İsteğe bağlı)",
+          ) +
+          (qs.length
+            ? group(
+                "Analiz soruları · yanıtlamak isteğe bağlı",
+                list(
+                  qs,
+                  (q, i) =>
+                    '<label class="field">' +
+                    esc(q) +
+                    '<textarea data-answer="' +
+                    i +
+                    '" maxlength="3000" placeholder="Boş bırakabilirsin">' +
+                    esc(draft().answers[i]) +
+                    "</textarea></label>",
+                ),
+              )
+            : "") +
+          '<h3 class="field">Kullanılabilecek repolar</h3>' +
+          repoPicker(true)
+        );
+      }
+      function planView() {
+        const a = item.intent,
+          p = item.plan;
+        if (!p) return para("Plan henüz hazır değil.");
+        let assumed = [...(a.assumptions || []), ...(p.assumptions || [])];
+        return (
+          "<h2>Değişiklik planı</h2>" +
+          para(a.goal) +
+          (assumed.length
+            ? '<div class="infobox"><b>Varsayımlar</b><br>' +
+              esc(assumed.join("\n")) +
+              "</div>"
+            : "") +
+          stack(
+            list(p.changes, (c) =>
+              cell(
+                '<div class="spread"><b class="row">' +
+                  branch +
+                  esc(c.repo) +
+                  "</b><code>" +
+                  esc(board.repos[c.repo]?.base) +
+                  "</code></div>" +
+                  para(c.rationale) +
+                  "<code>" +
+                  esc(c.files.join(" · ")) +
+                  "</code>" +
+                  group(
+                    "Dayanak ve test eşlemesi",
+                    (c.evidence ? "<pre>" + esc(c.evidence) + "</pre>" : "") +
+                      list(entries(c.checks), ([ac, s]) =>
+                        para(ac + " → " + s),
+                      ),
+                  ),
+              ),
+            ),
+          ) +
+          group(
+            "Kabul kriterleri · " + a.acceptance.length,
+            list(a.acceptance, (v) => para(v.id + " · " + v.behavior)) +
+              bullets(a.constraints),
+            true,
+          ) +
+          (p.risks?.length ? group("Riskler", bullets(p.risks)) : "") +
+          (item.questions?.length
+            ? group(
+                "Açık notlar · yanıt gerekmiyor",
+                bullets(item.questions) +
+                  para("İstersen Planı düzenle ile yanıt ekleyebilirsin."),
+              )
+            : "")
+        );
+      }
+      function diffs() {
+        return list(entries(item.diffs), ([n, v], i) =>
+          group(
+            n + " · Değişiklikler",
+            "<pre>" +
+              list(
+                v.split("\n"),
+                (s) =>
+                  '<span class="' +
+                  (s.startsWith("+")
+                    ? "addLine"
+                    : s.startsWith("-")
+                      ? "delLine"
+                      : "") +
+                  '">' +
+                  esc(s) +
+                  (s.startsWith("+") || s.startsWith("-") ? "" : "\n") +
+                  "</span>",
+              ) +
+              "</pre>",
+            i === 0,
+          ),
+        );
+      }
+      function commands() {
+        return list(
+          namesOf(item),
+          (n) =>
+            "<pre>" +
+            esc(n) +
+            "\n" +
+            esc(
+              entries(board.repos[n].tests)
+                .map(([k, v]) => k + "  " + JSON.stringify(v))
+                .join("\n"),
+            ) +
+            "</pre>",
+        );
+      }
+      function evidence() {
+        return (
+          stack(
+            list(item.matrix || [], (m) =>
+              cell(
+                '<div class="spread"><b>' +
+                  esc([m.ac, m.repo, m.suite].join(" · ")) +
+                  '</b><span class="' +
+                  (m.exit ? "error" : "green") +
+                  '">' +
+                  (m.exit ? "Hata " + esc(m.exit) : "Geçti") +
+                  "</span></div>",
+              ),
+            ),
+          ) +
+          list(entries(item.failures), ([n, v]) =>
+            group(n + " · Hata kaydı", "<pre>" + esc(v) + "</pre>", true),
+          ) +
+          list(entries(item.reviews), ([n, r]) =>
+            group(
+              n + " · " + r.findings.length + " bulgu",
+              list(r.findings, (f) =>
+                para([f.severity, f.location, f.reason].join(" · ")),
+              ) || para("Bulgu yok."),
+              !!r.findings.length,
+            ),
+          )
+        );
+      }
+      function targets() {
+        return stack(
+          list(namesOf(item), (n) => {
+            let r = board.repos[n];
+            return cell(
+              "<b>" +
+                esc(r.project + "/" + r.slug) +
+                "</b>" +
+                para("feature/" + item.key + " → " + r.base) +
+                "<code>" +
+                esc(item.commits?.[n] || item.bases?.[n] || "") +
+                "</code>",
+            );
+          }),
+        );
+      }
+      function handoff() {
+        return list(entries(item.drafts), ([n, v]) =>
+          group(n + " · PR taslağı", para(v.title) + para(v.description), true),
+        );
+      }
+      function detailsView() {
+        let i = item.issue;
+        return (
+          "<h2>Jira kaydı</h2>" +
+          para(i.description || i.summary) +
+          list(
+            [
+              ["Bileşenler", i.components],
+              ["Alt görevler", i.subtasks],
+              ["Bağlı işler", i.linked],
+            ],
+            ([k, v]) => (v?.length ? para(k + " · " + v.join(", ")) : ""),
+          ) +
+          (i.acceptance
+            ? "<pre>" + esc(JSON.stringify(i.acceptance, null, 2)) + "</pre>"
+            : "") +
+          (item.plan ? group("Onaya sunulan plan", planView()) : "")
+        );
+      }
+      function historyView() {
+        return (
+          "<h2>Notlar ve yanıtlar</h2>" +
+          para("Bu göreve eklediğin bilgiler") +
+          stack(
+            list(item.dialogue || [], (v) =>
+              cell("<b>" + esc(v.question) + "</b>" + para(v.answer)),
+            ) +
+              list(item.revisions || [], (v) =>
+                cell("<b>Kod düzeltme talebi</b>" + para(v)),
+              ) || para("Henüz bir not yok."),
+          )
+        );
+      }
+      function workflow() {
+        const d = item,
+          s = d.stage,
+          editable = activeStages.includes(s) && !d.job;
+        const back = cmd("back", "Akışa dön", false),
+          refresh = cmd("refresh", "Yerel değişiklikleri al", false);
+        if (page === "issue")
+          return [
+            detailsView(),
+            (editable && online
+              ? cmd("reload", "Jira’dan yenile", false)
+              : "") + back,
+          ];
+        if (page === "history") return [historyView(), back];
+        if (page === "repos")
+          return [
+            "<h2>Repo kapsamı</h2>" +
+              para(
+                editable
+                  ? "Sadece işaretli repolar için plan hazırlanır. Değişiklikler yeni planla geçerli olur."
+                  : "Görev için seçilen repolar",
+              ) +
+              repoPicker(editable),
+            back + (editable ? cmd("plan", "Planı oluştur") : ""),
+          ];
+        if (d.job)
+          return [
+            '<div class="row"><i class="spin"></i><h2>' +
+              esc(d.job.pending ? "Sırada" : label(d.events.at(-1))) +
+              "</h2></div>" +
+              para(
+                "Görev arka planda ilerliyor. Diğer görevlere geçebilirsin.",
+              ) +
+              chips(namesOf(d)),
+            "",
+          ];
+        if (
+          s === "NEW" ||
+          s === "QUESTIONS" ||
+          page === "edit" ||
+          d.issueChanged
+        ) {
+          return [
+            editor(),
+            (s === "NEW"
+              ? cmd("remove", "Listeden çıkar", false)
+              : s === "PLANNED" && !d.issueChanged
+                ? cmd("back", "Vazgeç", false)
+                : "") +
+              cmd("plan", s === "PLANNED" ? "Yeniden planla" : "Planı oluştur"),
+          ];
+        }
+        if (s === "PLANNED")
+          return [
+            planView(),
+            cmd("edit", "Planı düzenle", false) +
+              cmd("implement", "Onayla ve kodla"),
+          ];
+        if (s === "PREPARING")
+          return [planView(), cmd("implement", "Hazırlığa devam et")];
+        if (s === "EDITING")
+          return [
+            "<h2>Çalışma dizinini kontrol et</h2>" +
+              para(
+                "Yazma işlemi yarıda kaldı. Yerel dosyaları kontrol ettikten sonra değişiklikleri tekrar al.",
+              ),
+            refresh,
+          ];
+        if (["PATCHED", "FAILED", "BLOCKED", "REVIEWED"].includes(s)) {
+          let failed = ["BLOCKED", "FAILED"].includes(s),
+            ok = s === "REVIEWED",
+            limit = d.round >= board.limit;
+          let heading = {
+            FAILED: "Test başarısız",
+            BLOCKED: "İncelemede engel var",
+            PATCHED: "Kod değişikliklerini incele",
+            REVIEWED: "İnceleme tamamlandı",
+          }[s];
+          let html =
+            "<h2>" +
+            heading +
+            "</h2>" +
+            para("Kod turu " + d.round + " / " + board.limit) +
+            evidence() +
+            diffs() +
+            group("Test komutları", commands()) +
+            handoff();
+          html += limit
+            ? '<div class="warn">Kod turu sınırına ulaşıldı. Yeni bir düzeltmeyi çalışma dizininde yapıp yerel değişiklikleri alabilirsin.</div>'
+            : note(
+                failed ? "Düzeltme notu" : "Değişiklik isteği",
+                "Düzeltme için kısa bir not yaz. Ham log veya gizli bilgi ekleme.",
+              );
+          return [
+            html,
+            refresh +
+              (limit
+                ? ""
+                : cmd(failed ? "repair" : "revise", "Düzeltme iste", failed)) +
+              (failed
+                ? ""
+                : ok
+                  ? cmd("commit", "Onayla ve commit et")
+                  : cmd("verify", "Testleri çalıştır")),
+          ];
+        }
+        if (s === "COMMITTING")
+          return [
+            "<h2>Commit işlemini tamamla</h2>" + targets() + diffs(),
+            cmd("commit", "Commit işlemine devam et"),
+          ];
+        if (s === "COMMITTED" || s === "PUBLISHING")
+          return [
+            "<h2>Yayını incele</h2>" +
+              para(
+                "Her değişen repo için feature branch’i gönderilir ve PR açılır. Merge yapılmaz.",
+              ) +
+              targets() +
+              handoff() +
+              diffs() +
+              (board.pilot
+                ? '<div class="warn">Sentetik pilotta yayın kapalı.</div>'
+                : ""),
+            board.pilot ? "" : cmd("publish", "Push ve PR aç"),
+          ];
+        if (s === "AWAITING_HUMAN_REVIEW")
+          return [
+            "<h2>PR incelemeye hazır</h2>" +
+              para("Merge kararı incelemeyi yapan kişide.") +
+              stack(
+                list(entries(d.prs), ([n, url]) =>
+                  cell(
+                    "<b>" +
+                      esc(n) +
+                      "</b> " +
+                      (online && /^https:\/\/[^\s]+$/i.test(url)
+                        ? '<a class="btn" rel="noopener noreferrer" target="_blank" href="' +
+                          esc(url) +
+                          '">Bitbucket’ta aç ↗</a>'
+                        : esc(url)),
+                  ),
+                ),
+              ) +
+              handoff() +
+              diffs(),
+            "",
+          ];
+        return [para("Görev durumunu kontrol et."), ""];
+      }
+      function render() {
+        renderQueue();
+        syncScene();
+        let d = item;
+        if (!d) {
+          $("middle").innerHTML =
+            '<div class="panel empty"><h2>Görev seç</h2>' +
+            para(
+              "Jira listesinden görev seçebilir veya görev anahtarı girebilirsin.",
+            ) +
+            cmd("pick", "Görev ekle") +
+            "</div>";
+          return;
+        }
+        let [body, actions] = workflow();
+        let pos = stages[d.stage]?.[2] || 0;
+        let tabs = {
+          action: "Akış",
+          issue: "Jira kaydı",
+          repos: "Repolar",
+          history: "Notlar",
+        };
+        $("middle").innerHTML =
+          '<article class="panel"><div class="heading"><div class="spread"><span class="key">' +
+          esc(d.key) +
+          "</span>" +
+          pill(d.stage, d.job) +
+          "</div><h1>" +
+          esc(d.issue.summary) +
+          '</h1><p class="small">' +
+          esc(d.issue.description || "") +
+          "</p></div>" +
+          '<div class="tracker">' +
+          list(
+            ["Analiz", "Plan", "Kod", "Test", "İnceleme", "PR"],
+            (v, i) =>
+              '<div class="' +
+              (i < pos || d.stage === "AWAITING_HUMAN_REVIEW"
+                ? "past"
+                : i === pos
+                  ? "here"
+                  : "") +
+              '">' +
+              v +
+              "</div>",
+          ) +
+          "</div>" +
+          '<div class="tabs">' +
+          list(
+            entries(tabs),
+            ([k, v]) =>
+              '<button data-tab="' +
+              k +
+              '" class="' +
+              (k === (page === "edit" ? "action" : page) ? "active" : "") +
+              '">' +
+              v +
+              "</button>",
+          ) +
+          "</div></article>" +
+          '<article class="panel"><div class="work">' +
+          (d.error ? '<div class="warn">' + esc(d.error) + "</div>" : "") +
+          (d.issueChanged
+            ? '<div class="warn">Jira kaydı değişti. Yeni plan oluştur.</div>'
+            : "") +
+          body +
+          "</div>" +
+          (actions ? '<div class="actionbar">' + actions + "</div>" : "") +
+          "</article>";
+      }
+      let prevList = "",
+        polling = false;
+      async function sync(force = false) {
+        const req = ++lastRequest,
+          current = online;
+        try {
+          let b = current
+            ? await api("list")
+            : { tasks: demos, repos: fakeRepos, limit: 3, pilot: false };
+          if (req !== lastRequest) return;
+          let next = b.tasks.find((d) => d.key === selected) || b.tasks[0],
+            rev = JSON.stringify([
+              current,
+              next?.key,
+              next?.revision,
+              next?.issueRevision,
+              next?.job,
+              next?.error,
+              next?.event,
+            ]);
+          let summary = JSON.stringify(
+            b.tasks.map((t) => [
+              t.key,
+              t.stage,
+              t.job,
+              t.error,
+              t.event,
+              t.summary,
+            ]),
+          );
+          if (!force && lastRev === rev) {
+            board = b;
+            if (prevList !== summary) renderQueue();
+            prevList = summary;
+            return;
+          }
+          let detail =
+            current && next && next.stage !== "ERROR"
+              ? await api("detail", { key: next.key })
+              : next;
+          if (req !== lastRequest) return;
+          if (next?.stage === "ERROR")
+            detail = {
+              ...next,
+              issue: { summary: next.summary },
+              events: [],
+              suggestions: {},
+            };
+          if (
+            item?.key !== detail?.key ||
+            item?.stage !== detail?.stage ||
+            item?.revision !== detail?.revision ||
+            item?.issueRevision !== detail?.issueRevision
+          )
+            page = "action";
+          board = b;
+          item = detail;
+          selected = detail?.key || "";
+          lastRev = rev;
+          prevList = summary;
+          render();
+        } catch (err) {
+          if (req !== lastRequest) return;
+          if (current && !lastRev) {
+            online = false;
+            await sync(true);
+            toast(err.message);
+            return;
+          }
+          $("connection").textContent = "Bağlantı kesildi";
+          if (force) toast(err.message);
+        }
+      }
+      setInterval(async () => {
+        if (!online || polling || busy) return;
+        polling = true;
+        try {
+          await sync();
+        } finally {
+          polling = false;
+        }
+      }, 1500);
+      function switchMode(to) {
+        if (to && !access) {
+          popup(
+            "Canlı bağlantı",
+            para(
+              "Şirket bilgisayarında ilk bağlantı ayarlarından sonra Piksel-Ofis.cmd dosyasını aç. Tarayıcıda açılan kişisel oturumdan Canlı sekmesine geç.",
+            ) + para("Bu bağımsız dosya yalnızca demoyu çalıştırır."),
+          );
+          return;
+        }
+        if (online === to || busy) return;
+        $("queue").replaceChildren();
+        $("middle").replaceChildren();
+        $("guide").replaceChildren();
+        $("connection").textContent = "Bağlanıyor…";
+        online = to;
+        selected = "";
+        item = null;
+        page = "action";
+        lastRev = "";
+        $("filter").value = "";
+        sync(true);
+      }
+      $("demo").onclick = () => switchMode(false);
+      $("real").onclick = () => switchMode(true);
+      $("filter").oninput = renderQueue;
+      $("queue").onclick = async (e) => {
+        let t = e.target.closest("[data-key]");
+        if (!t || busy) return;
+        selected = t.dataset.key;
+        page = "action";
+        await sync(true);
+        if (innerWidth < 711)
+          $("middle").scrollIntoView({ behavior: "smooth" });
+      };
+      $("middle").oninput = (e) => {
+        let t = e.target;
+        if (t.id === "note") draft().feedback = t.value;
+        if (t.dataset.answer !== undefined)
+          draft().answers[Number(t.dataset.answer)] = t.value;
+        if (t.name === "repo")
+          draft().scope = Array.from(
+            document.querySelectorAll("input[name=repo]:checked"),
+            (el) => el.value,
+          );
+      };
+      function picker() {
+        popup(
+          "Görev ekle",
+          para(
+            online
+              ? "Jira’da üzerine atanmış açık görevlerden seç veya anahtar gir."
+              : "Örnek görevleri seç veya denemek istediğin görev anahtarını gir.",
+          ) +
+            '<label class="field">Görev anahtarı<input id="manual" placeholder="Örn. MAP-132, UI-318"></label><small>Bir seferde en fazla 15 görev</small><div class="row"><b>Görevler</b><span id="loading" class="dim"></span></div><div class="stack" id="options"></div><button id="more" class="quiet" hidden>Daha fazla yükle</button>',
+          '<button class="primary" id="add">Listeye ekle</button>',
+        );
+        let start = 0,
+          el = $("options"),
+          more = $("more");
+        async function fetchPage() {
+          more.hidden = true;
+          $("loading").textContent = "Yükleniyor…";
+          try {
+            let result = online
+              ? await api("search", { start })
+              : { items: fixtures.map((f) => ({ key: f[0], summary: f[1] })) };
+            if (!el.isConnected) return;
+            start += result.items.length;
+            more.hidden = !result.more;
+            el.insertAdjacentHTML(
+              "beforeend",
+              list(result.items, (row) => {
+                let exists = board.tasks.some((t) => t.key === row.key);
+                return (
+                  '<label class="scope task-option"><input name="choice" type="checkbox" value="' +
+                  esc(row.key) +
+                  '" ' +
+                  (exists ? "disabled" : "") +
+                  "><div><b>" +
+                  esc(row.key) +
+                  "</b><small>" +
+                  esc(row.summary) +
+                  "</small><small>" +
+                  esc(exists ? "Zaten listede" : row.status) +
+                  "</small></div></label>"
+                );
+              }),
+            );
+            $("loading").textContent = start ? "" : "Açık görev yok.";
+          } catch (e) {
+            if (el.isConnected)
+              $("loading").textContent =
+                "Liste yüklenemedi. Anahtar girebilirsin.";
+          }
+        }
+        more.onclick = fetchPage;
+        fetchPage();
+        $("add").onclick = async () => {
+          const keys = Array.from(
+            new Set([
+              ...Array.from(el.querySelectorAll(":checked"), (x) => x.value),
+              ...$("manual")
+                .value.toUpperCase()
+                .split(/[,\s]+/)
+                .filter(Boolean),
+            ]),
+          );
+          if (
+            !keys.length ||
+            keys.length > 15 ||
+            keys.some((k) => !/^[A-Z][A-Z0-9_]*-[1-9]\d{0,11}$/.test(k))
+          ) {
+            $("problem").textContent =
+              "En fazla 15 geçerli Jira anahtarı seç veya gir.";
+            return;
+          }
+          await perform(async () => {
+            if (online) await api("add", { keys });
+            else {
+              for (let k of keys)
+                if (!demos.some((d) => d.key === k)) demos.push(fixture(k));
+              storeDemo();
+            }
+            selected = keys[0];
+            page = "action";
+            $("filter").value = "";
+          });
+        };
+      }
+      $("pick").onclick = picker;
+      async function perform(fn) {
+        if (busy) return;
+        busy = true;
+        ++lastRequest;
+        const submit = modal.querySelector("footer .primary");
+        if (submit) submit.disabled = true;
+        try {
+          await fn();
+          modal.close();
+          await sync(true);
+        } catch (e) {
+          if (modal.open) $("problem").textContent = e.message;
+          else toast(e.message);
+          await sync(true);
+        } finally {
+          busy = false;
+          if (submit) submit.disabled = false;
+        }
+      }
+      const confirmations = {
+        implement: [
+          "Planı onayla",
+          "Seçilen plan için feature branch’leri açılacak. Model kod ve test değişikliklerini yerel çalışma dizinine yazacak.",
+          "Onayla ve kodla",
+        ],
+        verify: [
+          "Testleri onayla",
+          "Aşağıdaki testler çalıştırılacak. Başarılı olursa model kodu inceleyip PR metinlerini hazırlayacak.",
+          "Testleri çalıştır",
+        ],
+        commit: [
+          "Yerel commit oluştur",
+          "İncelediğin değişiklikler her repoda ayrı bir commit olarak kaydedilecek.",
+          "Commit et",
+        ],
+        publish: [
+          "Yayını onayla",
+          "Belirtilen commit’ler uzak repolara gönderilecek ve Bitbucket PR’ları açılacak. Otomatik merge yok.",
+          "Push ve PR aç",
+        ],
+        refresh: [
+          "Dosyaları tekrar oku",
+          "Yerel düzenlemeleri al. Önceki test ve inceleme onayları geçersiz olacak.",
+          "Yenile",
+        ],
+        repair: [
+          "Düzeltme iste",
+          "Kod ve testler notuna göre yeniden düzenlenecek.",
+          "Düzeltmeyi başlat",
+        ],
+        revise: [
+          "Kod değişikliği iste",
+          "Kod ve testler notuna göre yeniden düzenlenecek.",
+          "Düzeltmeyi başlat",
+        ],
+      };
+      function submit(action) {
+        const d = item,
+          live = online,
+          params = { key: d.key, revision: d.revision, action };
+        if (d.job || busy) return;
+        if (action === "plan") {
+          let { scope, feedback, answers } = draft();
+          if (!scope.length) {
+            toast("En az bir repo seç.");
+            return;
+          }
+          Object.assign(params, {
+            scope,
+            answers,
+            feedback,
+            issueRevision: d.issueRevision,
+          });
+        }
+        if (action === "revise" || action === "repair") {
+          params.feedback = draft().feedback.trim();
+          if (!params.feedback) {
+            toast("Nasıl bir düzeltme istediğini yaz.");
+            $("note").focus();
+            return;
+          }
+        }
+        async function send() {
+          if (
+            live !== online ||
+            d.key !== item?.key ||
+            d.revision !== item?.revision ||
+            d.issueRevision !== item?.issueRevision
+          ) {
+            modal.close();
+            toast("Görev güncellendi. Son halini incele.");
+            return;
+          }
+          await perform(async () => {
+            if (live) await api("act", params);
+            else {
+              const i = {
+                plan: 0,
+                implement: 2,
+                verify: 3,
+                revise: 2,
+                repair: 2,
+                refresh: 2,
+                commit: 5,
+                publish: 5,
+              }[action];
+              d.job = { action };
+              pushEvent(d, "AGENT", roles[i], namesOf(d)[0]);
+              setTimeout(() => {
+                demoAction(d, action, params);
+                if (!online) sync(true);
+              }, 900);
+            }
+            page = "action";
+          });
+        }
+        if (action === "plan") return send();
+        let [title, why, button] = confirmations[action];
+        let phrase = "PUBLISH " + d.key;
+        popup(
+          title + " · " + d.key,
+          (live
+            ? ""
+            : '<div class="infobox">Demo · Gerçek sistemlerde işlem yapılmaz.</div>') +
+            para(why) +
+            targets() +
+            (action === "verify" ? commands() : "") +
+            (params.feedback ? para(params.feedback) : "") +
+            (action === "publish"
+              ? '<label class="field">Onaylamak için <code>' +
+                esc(phrase) +
+                '</code> yaz<input id="phrase" autocomplete="off"></label>'
+              : ""),
+          '<button id="cancel">Vazgeç</button><button id="approve" class="primary">' +
+            esc(button) +
+            "</button>",
+        );
+        $("cancel").onclick = () => modal.close();
+        $("approve").onclick = () => {
+          if (action === "publish") {
+            params.confirmation = $("phrase").value;
+            if (params.confirmation !== phrase) {
+              $("problem").textContent = "Onay metni eşleşmiyor.";
+              return;
+            }
+          }
+          params.confirm = true;
+          send();
+        };
+      }
+      document.addEventListener("click", (e) => {
+        let t = e.target.closest("button");
+        if (!t || busy) return;
+        if (t.dataset.tab) {
+          page = t.dataset.tab;
+          render();
+          return;
+        }
+        let a = t.dataset.act;
+        if (!a) return;
+        if (a === "pick") return picker();
+        if (a === "back" || a === "edit") {
+          page = a === "back" ? "action" : "edit";
+          render();
+          return;
+        }
+        if (a === "reload")
+          return perform(async () => {
+            await api("add", { keys: [item.key] });
+            toast("Jira’dan okundu.");
+          });
+        if (a === "reset" || a === "remove") {
+          const key = item?.key;
+          popup(
+            a === "reset" ? "Demoyu sıfırla" : "Görevi listeden çıkar",
+            para(
+              a === "reset"
+                ? "Demo görevleri başlangıç durumuna dönecek."
+                : key +
+                    " yalnızca bu listeden çıkarılacak. Jira kaydı korunacak.",
+            ),
+            '<button class="primary" id="yes">Devam et</button>',
+          );
+          $("yes").onclick = () =>
+            perform(async () => {
+              if (a === "reset") {
+                if (demos.some((d) => d.job))
+                  throw Error("Demo işleminin bitmesini bekle.");
+                demos = initial();
+                drafts = Object.fromEntries(
+                  entries(drafts).filter(([k]) => JSON.parse(k)[0]),
+                );
+              } else if (online) await api("remove", { key });
+              else demos = demos.filter((d) => d.key !== key);
+              if (!online) storeDemo();
+              selected = "";
+              page = "action";
+            });
+          return;
+        }
+        submit(a);
+      });
+      sync(true);
+    </script>
+  </body>
+</html>

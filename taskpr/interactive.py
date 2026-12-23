@@ -18,8 +18,8 @@ def wizard(run, confirm):
             continue
         if stage == "QUESTIONS":
             render("\n".join(s["questions"]))
-            text = input("Clarify and re-plan (Enter to pause): ").strip()
-            if not text:
+            text = input("Optional note (Enter to retry, /pause to stop): ").strip()
+            if text == "/pause":
                 return
             run.plan(text)
             continue

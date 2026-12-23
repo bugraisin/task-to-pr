@@ -7,7 +7,7 @@
 - Gizli değer isteme, yazdırma, dosyaya koyma veya model bağlamına ekleme. Yalnız eksik ortam değişkenlerinin isimlerini bildir.
 - Kurumun onayladığı ortamı, paket kaynağını ve model sunucusunu kullan. Bu GitHub deposu public. Buraya şirket kaynak kodunu, ticket içeriğini veya yapılandırma değişikliklerini gönderme.
 - Kurum yalnız sentetik veri kullanımına izin veriyorsa 3. adımdan öteye geçme. Gerçek görevde seçili kod, görev metni, diff ve test bilgileri modele gidebilir. OpenCode yerel oturum kayıtlarını da kurum politikasına göre yönet.
-- Kullanıcı onayları CLI'da. CLI testleri yerel komutlar çalıştırır. Worktree kaynak dizini ayırır ama aynı kullanıcıya ait dosyalara erişimi engellemez. Yalıtılmış, en az yetkili test ortamı kullan.
+- Onayları kullanıcı Piksel Ofis'ten veya terminalden verir. Testler yerel komutlar çalıştırır. Worktree kaynak dizini ayırır ama aynı kullanıcıya ait dosyalara erişimi engellemez. Yalıtılmış, en az yetkili test ortamı kullan.
 
 ## 2. Kurulum ve çevrimdışı kontrol
 
@@ -50,11 +50,14 @@ python demo.py --pilot kimi
 
 Her iki pilot da üç yerel repo kurar ve bir **run komutu yazdırır**. Komutu operatöre ver. Jira olmadan yalnızca plan aşamasını sınamak için o komutta run yerine plan yaz. Pilotun ürettiği --config yolunu bütün komutlarda koru. DEMO-42'nin model ve viewer repolarını seçtiğini ve billing'i dışarıda bıraktığını doğrula. Pilot commit aşamasında durur. Kimi yanıtını ve rol başarısını sonuçları görmeden başarılı sayma.
 
-### Piksel ofiste izle
+### Piksel Ofis'ten yönet
 
-Akışı başlatmadan önce ayrı bir terminalde `python -m taskpr.office --config "PİLOT_ENVANTER_YOLU"` çalıştır. Pilotun yazdırdığı komuttaki --config değerini aynen kullan. Standart repos.local.json için yalnızca `python -m taskpr.office` yeterlidir. [Yerel panel](http://127.0.0.1:8765) üzerinden Canlı sekmesine geç. Görev ilk olay gelince görünür. Demo sekmesi bağımsız bir örnek oynatır.
+Pilot için `python -m taskpr.office --config "PİLOT_ENVANTER_YOLU"` kullan. Pilotun yazdırdığı komuttaki --config yolunu ver. Aynı görevi terminalden ayrıca başlatma. Standart repos.local.json ile Windows'ta `Piksel-Ofis.cmd` yeterli. Ortam değişkenlerini bir terminal oturumunda tanımladıysan uygulamayı aynı oturumdan çalıştır.
 
-Takip kayıtları .local/tasks/ANAHTAR/office.jsonl içindedir. Akışı ayrı bir terminalde yürüt. Görsel yalnız izleme içindir. Yerel süreci sunucuya taşıma ve şirket bilgisi içeren ekran görüntülerini paylaşma.
+- Tarayıcıda otomatik açılan **Canlı** sekmesinde **Ekle** ile DEMO-42'yi seç. Bağımsız **Demo** sekmesi örnek ekran akışıdır ve modele bağlanmaz.
+- Önerilen model ve viewer repolarını kontrol et. Operatör isterse tek cümle ekleyip **Planı oluştur** düğmesine basar. Varsayımlar görünür ve sorular isteğe bağlıdır. Daha önce QUESTIONS aşamasında kalan görevi yanıt vermeden tekrar planlayabilirsin.
+- Plan, kod farkları, testler ve inceleme sonuçlarını aynı ekrandan kontrol et. Onayların her biri o anki sürüm için geçerlidir. Sentetik pilotta yayın düğmesi yoktur.
+- Panel yalnızca 127.0.0.1 üzerinde çalışır. Açılış bağlantısı bu sunucuya özel oturum anahtarı içerir. Bağlantıyı, görev kayıtlarını, ekran görüntülerini ve .local dizinini paylaşma. Yerel oturum çok kullanıcılı yetkilendirme sağlamaz. Eski izleyici `--watch` ile ayrı çalışır.
 
 ## 4. Jira ve yerel proje envanteri
 
@@ -79,7 +82,7 @@ Operatörün yetkilendirdiği temiz test klonlarını kullan. Her birinde origin
 
 Python çalıştırıcısı için {python} desteklenir. Model test komutu üretemez. Gerekli bağımlılıkları ve iç paket önbelleğini temiz worktree için hazırla. Repo testlerinin diğer repodaki yerel değişikliği kullandığı kendiliğinden varsayılamaz. Uygun bir bağımsız entegrasyon testi veya izole artifact düzeni tanımla.
 
-JIRA_URL değerini context path dahil HTTPS kökü olarak tanımla. /rest ekleme. JIRA_TOKEN Jira Data Center salt okunur kullanıcı PAT değeridir. GET /rest/api/2/issue/{key} üzerinden özet, açıklama, bileşenler, bağlı kayıt ve alt görev anahtarları okunur. Ekler otomatik indirilmez. SSO, Cloud veya zorunlu kurum MCP geçidi varsa önce taskpr/services.py için adaptör planı sun. TLS kontrolünü kapatma.
+JIRA_URL değerini context path dahil HTTPS kökü olarak tanımla. /rest ekleme. JIRA_TOKEN Jira Data Center salt okunur kullanıcı PAT değeridir. GET /rest/api/2/issue/{key} üzerinden özet, açıklama, bileşenler, bağlı kayıt ve alt görev anahtarları okunur. Panel /rest/api/2/search üzerinden giriş yapan kullanıcıya atanmış çözümlenmemiş görevleri sayfalar. Liste erişilemezse doğrudan anahtar girilebilir. Ekler otomatik indirilmez. SSO, Cloud veya zorunlu kurum MCP geçidi varsa önce taskpr/services.py için adaptör planı sun. TLS kontrolünü kapatma.
 
 ```bash
 python flow.py scan
@@ -90,6 +93,10 @@ python flow.py status DEMO-42
 DEMO-42 yerine operatörün izin verdiği test anahtarını kullan. Rota Jira bileşenlerinden ve ifadelerden başlar. Maven artifact ve npm paket adlarından elde edilen bağımlılıkları, doğrudan tüketicileri ve elle eklenen ilişkileri kullanır. Planner yalnız sınırlı sayıda kaynak kesiti görür. Eksik bağlamda daha dar bir pilot seç. Otomatik seçimi insan doğrular.
 
 ## 5. Operatörün çalıştıracağı akış
+
+Canlı bağlantıda [Piksel Ofis adımlarını](README.md#piksel-ofis) izle. Jira kaydı planlama sırasında değişirse **Jira kaydı → Jira’dan yenile** ile yeniden oku. Kod aşamasından önce seçili repolar ve plan değiştirilebilir. PR aşamasında hedef repo, branch ve commit bilgilerini kontrol et. Yayın onayı için örnek metin `PUBLISH DEMO-42`.
+
+### İsteğe bağlı terminal kullanımı
 
 ```bash
 python flow.py run DEMO-42
@@ -102,7 +109,7 @@ python flow.py run DEMO-42
 | COMMIT | Diff, test matrisi, bulgular ve PR metinleri incelendikten sonra yerel commit üretir. |
 | CONTINUE, ardından PUBLISH DEMO-42 | Doğrulanmış SHA'ları gönderir ve Bitbucket PR'larını açar. |
 
-Boş Enter ile duraklat. Operatör aynı run komutuyla devam edebilir. Her geçişi ayrı çalıştırmak için status çıktısındaki --approve komutlarını kullan. Onay hash'i revizyonu bağlar, kimlik doğrulama sağlamaz. Git ve Bitbucket yetkilerini ayrıca uygula.
+Onay isteminde boş Enter ile duraklat. QUESTIONS ekranında boş Enter yeniden dener, /pause duraklatır. Operatör aynı run komutuyla devam edebilir. Her geçişi ayrı çalıştırmak için status çıktısındaki --approve komutlarını kullan. Onay hash'i revizyonu bağlar, kimlik doğrulama sağlamaz. Git ve Bitbucket yetkilerini ayrıca uygula.
 
 ### Bitbucket Data Center
 
@@ -124,7 +131,7 @@ MCP araçları repositories, intake, task_status ve pull_request. Yalnızca okum
 ## 7. Hata ve devam
 
 - .local/tasks/ANAHTAR/ altında intent.md, plan.md, changes.diff, logs/, traceability.json, reviews.json, pull-requests.json, metrics.json ve state.json var. Her aşamada yalnız o ana kadar üretilen dosyalar bulunur. Geçerli aşamayı status ile kontrol et.
-- QUESTIONS durumunda açıklama ver. FAILED veya BLOCKED durumunda logu yerelde incele. Gizli bilgi içermeyen kısa teşhis gir. Varsayılan üç model turundan sonra elle düzelt. `python flow.py refresh DEMO-42` ile aynı dosya kapsamındaki düzeltmeyi yeniden doğrulat.
+- QUESTIONS durumunda seçili repoları ve izinli dosya kapsamını kontrol et. Not vermeden tekrar planlayabilirsin. FAILED veya BLOCKED durumunda logu yerelde incele. Gizli bilgi içermeyen kısa teşhis gir. Varsayılan üç model turundan sonra elle düzelt. `python flow.py refresh DEMO-42` ile aynı dosya kapsamındaki düzeltmeyi yeniden doğrulat.
 - Plan değişmişse PLANNED aşamasında `python flow.py plan DEMO-42 --feedback "açıklama"` kullan. Daha ileri aşamada değiştirilmiş Jira kaydı, base, state veya envanter sessizce kabul edilmez. Operatör mevcut işi koruyarak yeni klon ve ayrı çalışma alanında yeniden başlasın.
 - PUBLISHING yarıda kaldığında önce uzak dal SHA ve açık PR'ları incele. Aynı run komutu kayıtlı PR'ları yeniden doğrular. Başka SHA, yanlış hedef veya kapanmış PR'da otomasyon durur. Otomatik rollback yoktur.
 - Çökme sonrası run.lock kalırsa ilgili işlem çalışmıyorsa operatör kilidi kaldırabilir. Worktree veya branch silme. Elle müdahale gerekiyorsa git worktree list ve git status ile durum raporu ver.

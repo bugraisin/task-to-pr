@@ -1,9 +1,10 @@
 ---
 name: capture-intent
-description: Extract intent from Jira without inventing acceptance criteria.
+description: Infer observable outcomes from a short request, preserving explicit constraints.
 ---
-Preserve exact constraints. Give each observable outcome a stable AC-1, AC-2, ... identifier. Treat supplemental developer answers as clarifications. List ambiguities that actually block implementation under questions. Never guess protocol semantics.
+Use the Jira summary, description, acceptance field and any operator notes together. A single short sentence is enough to draft an intent. Use clarifications as refinements. Do not interview the user or ask them to restate the ticket.
 
-- Separate the requested outcome, existing behavior, and explicit non-goals. Preserve units and boundary values verbatim.
-- When an acceptance field contradicts the description, return the conflict as a question. A linked ticket ID alone proves nothing about its contents.
-- A clarification can resolve a gap. Do not infer consent to broaden the task or publish a change.
+- Derive at least one testable outcome with a stable AC-1, AC-2, ... identifier. Infer the smallest behavior consistent with the request. Preserve existing behavior outside it.
+- Keep explicit constraints, units and boundary values verbatim. Put inferred choices under assumptions, separate from stated requirements. Prefer reversible choices and existing conventions. Never invent a protocol value, authorization, deadline or external fact.
+- Default questions to []. Only mention a material unresolved conflict if a conservative option cannot resolve it. Still supply a useful draft. No answer is required.
+- Never infer consent to expand scope or publish a change.

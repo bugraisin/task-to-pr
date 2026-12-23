@@ -1,4 +1,4 @@
-"""Read-only local task timeline. No credentials or model output."""
+"""Local task console or optional read-only timeline."""
 
 import argparse
 import json
@@ -167,7 +167,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, default=Path("repos.local.json"))
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--watch", action="store_true", help="Read-only observer")
+    p.add_argument("--no-browser", action="store_true")
     a = p.parse_args()
+    if not a.watch:
+        from .panel import serve
+
+        return serve(a.config.resolve(), a.port, not a.no_browser)
     with ThreadingHTTPServer(("127.0.0.1", a.port), Handler) as server:
         server.base = a.config.resolve().parent / ".local/tasks"
         print(f"http://127.0.0.1:{server.server_port}  ·  {server.base}", flush=True)

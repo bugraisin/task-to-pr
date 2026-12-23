@@ -1,27 +1,28 @@
 # Task to PR
 
-Tek bir Jira kaydını, birden çok Git reposunda incelenebilir değişikliklere ve Bitbucket PR'larına dönüştüren **deneysel CLI**. Python yürütücü Git, test ve onay adımlarını yönetir. Kimi'yi kurum içi bir API üzerinden veya OpenCode CLI ile kullanabilirsin.
+Jira görevlerini seçip birden çok Git reposundaki değişiklikleri ve Bitbucket PR'larını tarayıcıdan yönettiğin yerel bir araç. Python yürütücü Git, test ve onay adımlarını yönetir. Kimi'yi kurum içi bir API üzerinden veya OpenCode CLI ile kullanabilirsin.
 
 **[Şirket bilgisayarında Kimi'ye verilecek kurulum rehberi](KIMI_SETUP.md)** · [Örnek proje envanteri](repos.example.json) · [Testler](tests/)
 
 ## Piksel Ofis
 
-![Piksel Ofis, DEMO-42 görevi ve iki repo](docs/office.png)
+![Piksel Ofis görev yönetimi ve varsayımlarla hazırlanan örnek plan](docs/panel.png)
 
-**Hemen dene** · Klondaki [taskpr/web/index.html](taskpr/web/index.html) dosyasını tarayıcıda aç. Demo sekmesinde üç örnek görev var. Çalışan adlarına tıklayabilir, olay seçebilir, hızı değiştirebilir ve tam ekrana geçebilirsin. GitHub dosya sayfası HTML kaynak kodunu gösterir.
+İlk kurulumda Python 3.10+, Git 2.28+ ve `python -m pip install -r requirements.txt` gerekir. Windows'ta [Piksel-Ofis.cmd](Piksel-Ofis.cmd) dosyasını aç. Diğer sistemlerde proje kökünden `python -m taskpr.office` çalıştır. Kişisel oturum tarayıcıda açılır. `--no-browser` kullanırsan terminaldeki bağlantıyı aç. Oturum bağlantısını paylaşma ve portu dışarı açma.
 
-**Canlı takip** · Proje kökünde ayrı bir terminal aç.
+**Demo** modunda internet ve model gerekmez. Örnek veriler tarayıcıda saklanır. DEMO-42 hazır bir planla açılır. MAP-108 üzerinde ilk adımı deneyebilirsin. Demo kod yazmaz, test çalıştırmaz ve Git'e erişmez.
 
-```bash
-python -m taskpr.office
-```
+**Canlı** modda bir kez [yerel bağlantıları ve repo envanterini](KIMI_SETUP.md) yapılandır. Günlük akışı panelden yönet.
 
-[127.0.0.1:8765](http://127.0.0.1:8765) adresinde Canlı sekmesini aç. İkinci terminalde akışı başlat. Özel envanter kullandıysan iki komuta da aynı `--config` yolunu ver. Birden fazla görevin varsa üstteki listeden seçim yap. Yeşil repo etiketi o an tek bir repoda yapılan işlemi gösterir. Planlama gibi toplu işlerde aday repolar birlikte görünür.
+1. **Ekle** ile üzerine atanmış açık Jira görevlerini seç veya anahtarları gir. Aynı anda en fazla 15 kayıt eklenir. Listeye eklemek kod değişikliği başlatmaz.
+2. Önerilen repoları kontrol et. İstersen tek cümlelik bir not ekle. **Planı oluştur** ile analist görevden kabul kriterlerini çıkarır. Seçili repolardan kaynak örnekleri planlayıcıya gider.
+3. **Varsayımlar** bölümünü incele. Açık sorulara yanıt vermeden devam edebilirsin. İstersen **Planı düzenle** ile kapsamı değiştir veya bir not ekle. Kaynaklara dayanan bir değişiklik bulunamazsa sistem bir kez daha dener ve gerekirse kapsamı kontrol etmeni ister.
+4. **Onayla ve kodla** ile feature branch'leri ve worktree'ler oluşturulur. Diff'i oku, istersen düzeltme iste, ardından **Testleri çalıştır** ile testleri ve incelemeyi başlat. Hata durumunda kısa bir düzeltme notu ver veya yerel düzenlemelerini panelden tekrar al.
+5. Test eşlemesini, inceleme bulgularını ve PR metinlerini kontrol edip yerel commit'i onayla. **Push ve PR aç** için hedefleri incele ve ekrandaki görev anahtarına özel metni yaz. PR açılınca akış durur. Otomatik merge yoktur.
 
-- Görev değiştikçe masalar aydınlanır. Test hatası, insan onayı ve çalışan ajan ayrı gösterilir. Kurye rol değişimini temsil eder.
-- Bir olaya tıklamak oynatmayı o noktaya alır. **Şimdi** ile canlı görüntüye dön. Oynatmayı durdurmak terminaldeki görevi etkilemez.
-- Canlı görünüm son 100 yerel görevin her biri için en fazla 300 olay okur. Yenileme aralığı yaklaşık 1,3 saniyedir. Kısa adımlar geçmişte görülebilir. Eski kayıtlar yalnızca ana aşamaları gösterebilir.
-- Sunucu yalnız 127.0.0.1 üzerinde dinler. Ekran görev anahtarlarını ve repo adlarını içerir. Kimlik doğrulaması yoktur. Portu dışarı açma. API üzerinden onay, kod değişikliği veya push yapılamaz.
+Bir işlem sürerken diğer görevlere geçebilirsin. İşlemler tek sıra halinde yürütülür. Gönderilen notlar ve onaylanan aşamalar envanterin yanındaki `.local/tasks/` dizininde kalır. Gönderilmemiş metinler yalnızca açık sayfanın belleğindedir. Sunucu tek operatör içindir. Kayıtlar görev metni, diff ve test bilgileri içerir.
+
+Eski [piksel ofis görünümünü](docs/office.png) yalnızca izlemek için `python -m taskpr.office --watch` kullan. Yönetim ekranıyla aynı anda açacaksan farklı bir `--port` seç.
 
 ## İlk deneme • ağ ve API anahtarı olmadan
 
@@ -36,7 +37,7 @@ DEMO-42, cihazın DEGRADED durumunu “Kısıtlı” olarak gösterir. Demo üç
 
 Git worktree, branch, test, commit ve yerel bare repolara push gerçektir. Jira, model ve Bitbucket API yanıtları kontrollü örneklerdir. Demo kendi onaylarını üretir. **Demo başarısı gerçek bir modelin doğruluk ölçüsü değildir.**
 
-## Günlük kullanım
+## İsteğe bağlı terminal akışı
 
 [Kurulumdan](KIMI_SETUP.md) sonra operatör terminalinde:
 
@@ -44,7 +45,7 @@ Git worktree, branch, test, commit ve yerel bare repolara push gerçektir. Jira,
 python flow.py run DEMO-42
 ```
 
-Enter ile duraklat. Aynı komutu tekrarlayarak devam et. Aşağıdaki akışta her büyük harfli onayı insan verir.
+Onay ekranında Enter ile duraklat. Aynı komutu tekrarlayarak devam et. Aşağıdaki akışta her büyük harfli onayı insan verir.
 
 ```mermaid
 flowchart TD
@@ -64,7 +65,7 @@ flowchart TD
 
 | Adım | Sorumlu | Çıktı |
 |---|---|---|
-| Görev ve kapsam | Jira Data Center adaptörü + analyst | intent.md, açık sorular |
+| Görev ve kapsam | Jira Data Center adaptörü + analyst | intent.md, varsayımlar, kabul kriterleri |
 | Etki analizi | Git envanteri + planner | plan.md, kod alıntısı, onaylı dosyalar |
 | Uygulama | engineer | Kısıtlı metin değişiklikleri, changes.diff |
 | Doğrulama | Yerel test komutları + verifier | Çıkış kodları, traceability.json |

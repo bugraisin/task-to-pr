@@ -119,7 +119,7 @@ class Workflow(unittest.TestCase):
         with self.assertRaises(ValueError):
             safe_path(self.root, "../escape")
 
-    def test_questions_stop_work(self):
+    def test_questions_are_advisory(self):
         original = self.fake.reply
 
         def ask(system, data):
@@ -127,7 +127,8 @@ class Workflow(unittest.TestCase):
 
         self.fake.reply = ask
         self.r.plan()
-        self.assertEqual(self.s["stage"], "QUESTIONS")
+        self.assertEqual(self.s["stage"], "PLANNED")
+        self.assertEqual(self.s["questions"], ["What is the timeout?"])
         with self.assertRaises(ValueError):
             self.r.implement("guess")
 

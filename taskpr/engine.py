@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import services
 from .agents import Team
-from .catalog import context, git, inventory, route
+from .catalog import context, git, inventory, order, route
 from .office import emit
 from .services import check
 from .workspace import (
@@ -115,12 +115,38 @@ class Run:
         field = self.cfg.acceptance_field
         return services.issue_view(services.jira(self.key, field), self.key, field)
 
-    def plan(self, feedback=""):
+    def plan(self, feedback="", *, scope=None, answers=None, issue_digest=None):
         self.valid("NEW", "QUESTIONS", "PLANNED")
         self.observe("INTAKE", repos=[])
         issue = self.issue()
-        inv = inventory(self.cfg)
-        why = route(issue, self.cfg, inv)
+        if issue_digest:
+            check(
+                issue_digest == digest(issue), "Jira changed. Reload the task before planning."
+            )
+        if scope is None:
+            scope = self.state.get("scope")
+        if scope is not None:
+            check(
+                scope and len(set(scope)) == len(scope) and set(scope) <= self.cfg.repos.keys(),
+                "Select registered repositories",
+            )
+            narrowed = self.cfg.model_copy(deep=True)
+            narrowed.repos = {n: r for n, r in narrowed.repos.items() if n in scope}
+            for r in narrowed.repos.values():
+                r.depends_on = [d for d in r.depends_on if d in scope]
+            inv = inventory(narrowed)
+            why = {n: ["operator selection"] for n in order(inv)}
+        else:
+            inv = inventory(self.cfg)
+            why = route(issue, self.cfg, inv)
+        dialogue = list(self.state.get("dialogue", []))
+        for q, a in (answers or {}).items():
+            if a.strip():
+                dialogue.append({"question": q, "answer": a.strip()})
+        if feedback.strip():
+            dialogue.append({"question": "Operatör notu", "answer": feedback.strip()})
+        feedback = "\n".join(row["question"] + " → " + row["answer"] for row in dialogue)
+        check(len(feedback) < 24000, "Clarifications too long")
         self.candidates = list(why)
         self.observe("ROUTING", repos=self.candidates)
         ctx = context(issue, self.cfg, inv, why)
@@ -129,6 +155,9 @@ class Run:
             "A selected repo has no allowed source files",
         )
         intent = self.team.ask("analyst", issue=issue, clarifications=feedback)
+        if not intent["acceptance"]:
+            intent["acceptance"] = [{"id": "AC-1", "behavior": intent["goal"]}]
+            intent["assumptions"].append("İlk hedef temel kabul kriteri olarak alındı.")
         write(
             self.dir / "intent.md",
             f"# {self.key} · {issue['summary']}\n\n"
@@ -136,21 +165,39 @@ class Run:
             + "\n\n"
             + "\n".join("- " + a["id"] + " " + a["behavior"] for a in intent["acceptance"])
             + "\n\n"
-            + "\n".join("- " + c for c in intent["constraints"] + intent["questions"]),
+            + "\n".join("- " + c for c in intent["constraints"])
+            + "\n\n## Varsayımlar\n"
+            + "\n".join("- " + c for c in intent["assumptions"]),
         )
         info = {
             "synthetic": self.cfg.synthetic,
             "issue": issue,
             "intent": intent,
             "feedback": feedback,
+            "dialogue": dialogue,
+            "scope": scope,
             "routing": why,
         }
-        if intent["questions"]:
-            self.save("QUESTIONS", **info, questions=intent["questions"], approval=None)
-            return
-        plan = self.team.ask("planner", intent=intent, context=ctx, clarifications=feedback)
-        if plan["questions"]:
-            self.save("QUESTIONS", **info, questions=plan["questions"], approval=None)
+        # A question is advisory. Only an absence of actionable changes
+        # justifies another attempt before returning control to the operator.
+        data = dict(intent=intent, context=ctx, clarifications=feedback)
+        plan = self.team.ask("planner", **data)
+        if not plan["changes"]:
+            plan = self.team.ask(
+                "planner",
+                **data,
+                retry="Infer the smallest change from available evidence. Do not wait for answers. Never invent files or evidence.",
+                previous_notes=plan["questions"],
+            )
+        notes = list(dict.fromkeys(intent["questions"] + plan["questions"]))
+        if not plan["changes"]:
+            self.save(
+                "QUESTIONS",
+                **info,
+                plan=None,
+                questions=notes or ["Hangi repoda ilgili kaynak dosyaları bulunuyor?"],
+                approval=None,
+            )
             return
         validate_plan(intent, plan, ctx, self.cfg)
         plan["changes"].sort(key=lambda c: list(why).index(c["repo"]))
@@ -179,11 +226,14 @@ class Run:
                 ]
             )
         lines.extend(["", "## Risks", *plan["risks"]])
+        lines.extend(["", "## Varsayımlar", *intent["assumptions"], *plan["assumptions"]])
+        if notes:
+            lines.extend(["", "## İsteğe bağlı notlar", *notes])
         write(self.dir / "plan.md", "\n".join(lines))
         self.save(
             "PLANNED",
             **info,
-            questions=[],
+            questions=notes,
             round=0,
             approval=digest([self.fingerprint, info]),
         )
@@ -254,7 +304,10 @@ class Run:
                 all(not git(self.work(n), "status", "--porcelain") for n in updates),
                 "Changed during generation",
             )
-        self.save("EDITING", round=s["round"] + 1, approval=None)
+        revisions = list(s.get("revisions", []))
+        if feedback:
+            revisions.append(feedback["findings"][-1])
+        self.save("EDITING", round=s["round"] + 1, approval=None, revisions=revisions)
         for n, edits in updates.items():
             apply(self.work(n), edits)
         self.refresh()
@@ -367,6 +420,12 @@ class Run:
                 "findings": [s["reviews"] if blocked else s["matrix"], feedback],
             }
         )
+
+    def revise(self, feedback):
+        self.valid("PATCHED", "REVIEWED")
+        check(feedback.strip(), "Describe the requested change")
+        check(self.snapshots() == self.state["snap"], "Patch changed. Refresh first.")
+        self.propose({"repos": list(self.changes()), "findings": [feedback]})
 
     def commit(self, token):
         self.valid("REVIEWED", "COMMITTING")
