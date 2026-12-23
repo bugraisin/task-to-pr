@@ -6,8 +6,9 @@ import webbrowser
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from .board import Board, human_error
+from .board import human_error
 from .office import PAGE, Handler
+from .settings import Console
 
 WEB = Path(__file__).parent / "web"
 
@@ -45,7 +46,9 @@ def build():
     page = screen.replace(
         "__SCENE_SOURCE__", json.dumps(office, ensure_ascii=False).replace("<", "\\u003c")
     )
-    return page.encode()
+    return page.replace(
+        "/*SETTINGS_JS*/", (WEB / "settings.js").read_text(encoding="utf8")
+    ).encode()
 
 
 class Operator(Handler):
@@ -87,7 +90,7 @@ class Operator(Handler):
             return self.reply({"error": "Oturum geçersiz. Ofisi açan bağlantıyı kullan."}, 403)
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= 64000:
+            if not 0 < length <= 512000:
                 raise ValueError("Invalid request size")
             payload = json.loads(self.rfile.read(length))
             if self.server.board is None:
@@ -103,15 +106,7 @@ def serve(config, port, open_browser=True):
         server.origin = f"http://127.0.0.1:{server.server_port}"
         server.key = secrets.token_urlsafe(32)
         server.page = build()
-        server.board = None
-        server.problem = (
-            "Yerel envanter bulunamadı. İlk kurulum için KIMI_SETUP.md dosyasını aç."
-        )
-        if config.is_file():
-            try:
-                server.board = Board(config)
-            except Exception as exc:
-                server.problem = human_error(exc)
+        server.board = Console(config)
         url = server.origin + "/#session=" + server.key
         print("Piksel Ofis • Kişisel oturum bağlantısını paylaşma.", flush=True)
         print(url, flush=True)
@@ -122,5 +117,5 @@ def serve(config, port, open_browser=True):
         except KeyboardInterrupt:
             pass
         finally:
-            if server.board:
-                server.board.pool.shutdown(wait=True)
+            if server.board.board:
+                server.board.board.pool.shutdown(wait=True)

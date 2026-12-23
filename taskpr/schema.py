@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Name = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$")]
@@ -47,7 +47,13 @@ class Intent(Contract):
     constraints: list[Text]
     acceptance: list[Criterion] = Field(max_length=25)
     assumptions: list[Text] = Field(default_factory=list)
-    questions: list[Text] = Field(default_factory=list)
+
+    questions: list[Text] = Field(default_factory=list, max_length=1)
+
+    @field_validator("questions", mode="before")
+    @classmethod
+    def first_question(cls, value):
+        return value[:1] if isinstance(value, list) else value
 
 
 class Change(Contract):

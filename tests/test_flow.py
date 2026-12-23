@@ -128,7 +128,8 @@ class Workflow(unittest.TestCase):
         self.fake.reply = ask
         self.r.plan()
         self.assertEqual(self.s["stage"], "PLANNED")
-        self.assertEqual(self.s["questions"], ["What is the timeout?"])
+        self.assertEqual(self.s["questions"], [])
+        self.assertNotIn("questions", self.s["intent"])
         with self.assertRaises(ValueError):
             self.r.implement("guess")
 

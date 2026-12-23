@@ -12,11 +12,11 @@ Jira görevlerini seçip birden çok Git reposundaki değişiklikleri ve Bitbuck
 
 **Demo** modunda internet ve model gerekmez. Örnek veriler tarayıcıda saklanır. DEMO-42 hazır bir planla açılır. MAP-108 üzerinde ilk adımı deneyebilirsin. Demo kod yazmaz, test çalıştırmaz ve Git'e erişmez.
 
-**Canlı** modda bir kez [yerel bağlantıları ve repo envanterini](KIMI_SETUP.md) yapılandır. Günlük akışı panelden yönet.
+**Canlı** modda **Ayarlar** düğmesini aç. Bağlantılar sekmesinde Jira, Bitbucket ve Kimi/OpenCode ayarlarını gir. Repolar sekmesinde yerel Git klasörünü seçip **Git’ten bilgileri al** düğmesini kullan. Proje, hedef dal, dosya desenleri ve test komutlarını kontrol et. **Akış** sekmesinden test süresi, model turu ve profil yönetilir. Erişim anahtarları sunucu kapanana kadar bellekte kalır. [Kurulum ayrıntıları](KIMI_SETUP.md).
 
 1. **Ekle** ile üzerine atanmış açık Jira görevlerini seç veya anahtarları gir. Aynı anda en fazla 15 kayıt eklenir. Listeye eklemek kod değişikliği başlatmaz.
 2. Önerilen repoları kontrol et. İstersen tek cümlelik bir not ekle. **Planı oluştur** ile analist görevden kabul kriterlerini çıkarır. Seçili repolardan kaynak örnekleri planlayıcıya gider.
-3. **Varsayımlar** bölümünü incele. Açık sorulara yanıt vermeden devam edebilirsin. İstersen **Planı düzenle** ile kapsamı değiştir veya bir not ekle. Kaynaklara dayanan bir değişiklik bulunamazsa sistem bir kez daha dener ve gerekirse kapsamı kontrol etmeni ister.
+3. Analist seçili kaynak kesitlerini ve önceki yanıtlarını okur. Gerekirse planın yanında bir soru gösterir. **Yanıtı gönder** ile ayrıntı verebilir, sonraki turda yeni bir soruyu yanıtlayabilirsin. Dilediğin anda **Kalanını sen tamamla** düğmesini kullan veya ayrı bir cümle olarak **takıl kafana göre** yazıp gönder. İlk notta da çalışır. Bu görevde soru turu kapanır, önceki yanıtlar korunur. Kalan kararlar varsayım olarak plana girer. Hazır planı doğrudan onaylayabilirsin. Koda dayanan bir plan oluşturulamazsa sistem bir kez daha dener ve ardından kapsam kontrolü ister.
 4. **Onayla ve kodla** ile feature branch'leri ve worktree'ler oluşturulur. Diff'i oku, istersen düzeltme iste, ardından **Testleri çalıştır** ile testleri ve incelemeyi başlat. Hata durumunda kısa bir düzeltme notu ver veya yerel düzenlemelerini panelden tekrar al.
 5. Test eşlemesini, inceleme bulgularını ve PR metinlerini kontrol edip yerel commit'i onayla. **Push ve PR aç** için hedefleri incele ve ekrandaki görev anahtarına özel metni yaz. PR açılınca akış durur. Otomatik merge yoktur.
 

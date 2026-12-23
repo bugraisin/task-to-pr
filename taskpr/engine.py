@@ -1,6 +1,7 @@
 """Persistent, version-bound transitions. The CLI and the demo use the same engine."""
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +23,34 @@ from .workspace import (
     validate_plan,
     write,
 )
+
+
+def handoff_note(text):
+    """Only an operator's standalone sentence can end clarification."""
+    parts = re.split(r"(?<=[.!?;:,])\s+|\n+", text.strip())
+    kept = []
+    delegated = False
+    for part in parts:
+        command = " ".join(
+            part.casefold()
+            .replace("ı", "i")
+            .replace("ö", "o")
+            .replace("ş", "s")
+            .replace("\u0307", "")
+            .strip(" .!?,:;")
+            .split()
+        )
+        if command in {
+            "takil kafana gore",
+            "kafana gore takil",
+            "kalanini sen tamamla",
+            "kafana gore devam et",
+            "sen karar ver",
+        }:
+            delegated = True
+        elif part:
+            kept.append(part)
+    return "\n".join(kept).strip(), delegated
 
 
 class Run:
@@ -115,7 +144,7 @@ class Run:
         field = self.cfg.acceptance_field
         return services.issue_view(services.jira(self.key, field), self.key, field)
 
-    def plan(self, feedback="", *, scope=None, answers=None, issue_digest=None):
+    def plan(self, feedback="", *, scope=None, answers=None, issue_digest=None, delegate=False):
         self.valid("NEW", "QUESTIONS", "PLANNED")
         self.observe("INTAKE", repos=[])
         issue = self.issue()
@@ -140,7 +169,11 @@ class Run:
             inv = inventory(self.cfg)
             why = route(issue, self.cfg, inv)
         dialogue = list(self.state.get("dialogue", []))
+        feedback, command = handoff_note(feedback)
+        delegated = bool(self.state.get("delegated") or delegate or command)
         for q, a in (answers or {}).items():
+            a, command = handoff_note(a)
+            delegated = delegated or command
             if a.strip():
                 dialogue.append({"question": q, "answer": a.strip()})
         if feedback.strip():
@@ -154,7 +187,23 @@ class Run:
             all(v["sources"] for v in ctx.values()),
             "A selected repo has no allowed source files",
         )
-        intent = self.team.ask("analyst", issue=issue, clarifications=feedback)
+        # A follow-up needs new operator input. It never starts automatically.
+        can_ask = not delegated and (
+            self.state["stage"] == "NEW" or len(dialogue) > len(self.state.get("dialogue", []))
+        )
+        prior = {row["question"].strip().casefold() for row in dialogue}
+        intent = self.team.ask(
+            "analyst",
+            issue=issue,
+            context=ctx,
+            clarifications=feedback,
+            question_budget=int(can_ask),
+            finish_with_assumptions=delegated,
+        )
+        optional = intent.pop("questions")
+        if not can_ask or any(q.strip().casefold() in prior for q in optional):
+            optional = []
+
         if not intent["acceptance"]:
             intent["acceptance"] = [{"id": "AC-1", "behavior": intent["goal"]}]
             intent["assumptions"].append("İlk hedef temel kabul kriteri olarak alındı.")
@@ -175,12 +224,19 @@ class Run:
             "intent": intent,
             "feedback": feedback,
             "dialogue": dialogue,
+            "delegated": delegated,
             "scope": scope,
             "routing": why,
         }
         # A question is advisory. Only an absence of actionable changes
         # justifies another attempt before returning control to the operator.
-        data = dict(intent=intent, context=ctx, clarifications=feedback)
+        data = dict(
+            issue=issue,
+            intent=intent,
+            context=ctx,
+            clarifications=feedback,
+            finish_with_assumptions=delegated,
+        )
         plan = self.team.ask("planner", **data)
         if not plan["changes"]:
             plan = self.team.ask(
@@ -189,16 +245,16 @@ class Run:
                 retry="Infer the smallest change from available evidence. Do not wait for answers. Never invent files or evidence.",
                 previous_notes=plan["questions"],
             )
-        notes = list(dict.fromkeys(intent["questions"] + plan["questions"]))
         if not plan["changes"]:
             self.save(
                 "QUESTIONS",
                 **info,
                 plan=None,
-                questions=notes or ["Hangi repoda ilgili kaynak dosyaları bulunuyor?"],
+                questions=optional,
                 approval=None,
             )
             return
+        plan["questions"] = []
         validate_plan(intent, plan, ctx, self.cfg)
         plan["changes"].sort(key=lambda c: list(why).index(c["repo"]))
         bases = {n: inv[n]["sha"] for n in why}
@@ -227,13 +283,13 @@ class Run:
             )
         lines.extend(["", "## Risks", *plan["risks"]])
         lines.extend(["", "## Varsayımlar", *intent["assumptions"], *plan["assumptions"]])
-        if notes:
-            lines.extend(["", "## İsteğe bağlı notlar", *notes])
+        if optional:
+            lines.extend(["", "## İsteğe bağlı netleştirme", *optional])
         write(self.dir / "plan.md", "\n".join(lines))
         self.save(
             "PLANNED",
             **info,
-            questions=notes,
+            questions=optional,
             round=0,
             approval=digest([self.fingerprint, info]),
         )

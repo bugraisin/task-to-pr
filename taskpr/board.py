@@ -177,6 +177,7 @@ class Board:
                     "stage",
                     "questions",
                     "dialogue",
+                    "delegated",
                     "scope",
                     "intent",
                     "plan",
@@ -188,6 +189,7 @@ class Board:
                 )
                 if k in s
             }
+            result["questions"] = result.get("questions", [])[:1]
             result.update(self.cards[key])
             result.update(
                 key=key,
@@ -289,6 +291,7 @@ class Board:
                 params.update(
                     scope=scope,
                     answers=dict(zip(questions, answers)),
+                    delegate=request.get("delegate") is True,
                     issue_digest=digest(issue),
                 )
             if action == "implement":

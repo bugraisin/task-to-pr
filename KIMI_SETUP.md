@@ -25,7 +25,19 @@ Aktivasyon yasaksa politikayı değiştirme. Doğrudan .venv içindeki python.ex
 
 Beklenen sıra PLANNED → PATCHED → FAILED → PATCHED → REVIEWED → COMMITTED → AWAITING_HUMAN_REVIEW. İlk hata kasıtlıdır. İkinci denemede geçmeli. Demo Python dosyalarını değiştirir. Maven pom.xml yalnız bağımlılık keşfini sınar.
 
-## 3. Kimi bağlantısı ve gerçek model pilotu
+## Arayüzden kurulum
+
+Kurulumdan sonra **Piksel-Ofis.cmd** veya `python -m taskpr.office` ile tek operatörlü paneli aç. **Ayarlar** ekranı günlük kullanım için yeterlidir. Aşağıdaki terminal komutları ayrı çalıştırma ve teşhis seçenekleridir.
+
+1. **Bağlantılar** bölümünde kurumun onayladığı HTTPS köklerini ve model kimliklerini tanımla. Anahtarları yalnızca operatör yerel panelde girer. Değerler API yanıtına, yapılandırma dosyasına veya demo sayfasına yazılmaz. Bir sunucu adresi değiştiğinde eski anahtar otomatik kaldırılır. Ortam değişkenleri ile de başlatabilirsin. **Kayıtlı bağlantıyı dene** sırasıyla Jira kullanıcı bilgisi, Bitbucket proje listesi veya Kimi model listesi için okuma isteği yapar. Kimi sunucusu model listelemeyi desteklemeyebilir. Bu kontrol model çıktısını veya yazma yetkisini doğrulamaz.
+2. **OpenCode** seçeneği önceden kurulu CLI kullanır. Kendi sağlayıcın için sağlayıcı/model kimliğini yaz. Dahili sağlayıcı şablonunu seçersen uygulama örnekteki internal/kimi ayarını kullanır.
+3. **Akış** sekmesinde yeni bir profil adı girip **Pilotu oluştur** ile sentetik repoları hazırla. DEMO-42 üzerinden gerçek modeli dene. Pilot modunda uzak yayın kapalıdır.
+4. Yetki verildikten sonra default profiline dön. **Repolar** bölümünde **Repo ekle**, yerel Git kökünü gir ve **Git’ten bilgileri al** ile origin bilgisini doldur. Proje, slug, hedef dal, bağımlılıklar, dosya desenleri, kurallar ve test komutlarını doğrula. **Kaydet ve uygula** ile çalıştırıcı envanteri doğrular. Git ve SSH erişimi işletim sisteminin kimlik bilgisi yöneticisine bağlıdır.
+5. Bir görev başladıktan sonra envanteri veya çalışma sınırlarını değiştirmek için **Akış** sekmesinde yeni profil adı ver. Profillerin görevleri ayrıdır. Servis adresleri ve oturum anahtarları ortaktır. Profil seçimi ve bağlantı ayarları yerel .local dizininde kalır.
+
+Analist bir yanıttan sonra yeni bir konu sorabilir. Herhangi bir turda **Kalanını sen tamamla** veya **takıl kafana göre** ifadesi yalnızca o görevdeki yeni soruları kapatır. Onaylar ve kapsam kontrolleri geçerliliğini korur.
+
+## 3. Terminalden Kimi bağlantısı ve gerçek model pilotu
 
 Aşağıdaki iki yoldan birini seç. Her ikisi aynı ajan sözleşmelerini kullanır. Fine-tuning gerekmez.
 

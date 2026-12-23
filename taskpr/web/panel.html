@@ -962,6 +962,108 @@
           padding: 14px;
         }
       }
+      dialog:has(#prefs) {
+        width: min(740px, 96vw);
+      }
+      #prefs .tabs {
+        padding: 0;
+        gap: 22px;
+        border-bottom: 1px solid var(--line);
+        border-top: 0;
+        position: sticky;
+        top: 0;
+        background: var(--card);
+        z-index: 2;
+      }
+      #prefs .tabs button {
+        font-size: 14px;
+      }
+      #prefs .field {
+        margin: 10px 0;
+      }
+      #prefs input:not([type="checkbox"]),
+      #prefs select,
+      #prefs textarea {
+        margin-top: 5px;
+        font-size: 14px;
+        font-weight: 400;
+      }
+      #prefs .setgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 16px;
+      }
+      #prefs .cell {
+        margin-top: 12px;
+      }
+      #prefs .stack {
+        max-height: none;
+      }
+      #prefs .row {
+        margin: 0;
+      }
+      #prefs .help {
+        margin: 6px 0 14px;
+      }
+      #prefs p {
+        font-size: 14px;
+      }
+      #prefs input[type="checkbox"] {
+        margin-right: 6px;
+      }
+      #prefs h3 {
+        margin: 15px 0 6px;
+      }
+      #prefs label {
+        display: block;
+      }
+      #prefs summary {
+        font-size: 14px;
+        color: var(--sun);
+      }
+      #prefs button {
+        flex: none;
+      }
+      #prefs .suite {
+        display: grid;
+        grid-template-columns: 1fr 2fr auto;
+        gap: 8px;
+        align-items: end;
+      }
+      #prefs .suite button {
+        margin-bottom: 11px;
+      }
+      #dialog:has(#prefs) .dialogbody {
+        padding-top: 0;
+      }
+      #dialog:has(#prefs) footer {
+        align-items: center;
+      }
+      #savedInfo {
+        margin-right: auto;
+        max-width: 365px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 620px) {
+        #prefs .setgrid {
+          display: block;
+        }
+        #prefs .tabs {
+          gap: 13px;
+        }
+        #prefs .spread {
+          flex-wrap: wrap;
+        }
+        #prefs .suite {
+          grid-template-columns: 1fr 2fr auto;
+        }
+        #prefs .suite input {
+          padding: 8px;
+        }
+        #prefs .suite label {
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -979,6 +1081,19 @@
       </div>
       <div class="row">
         <small id="connection" class="tools"></small>
+        <button
+          id="settings"
+          class="quiet"
+          aria-label="Ayarlar"
+          title="Ayarlar"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h7m4 0h7M3 18h11m4 0h3M3 12h2m4 0h12" />
+            <circle cx="12" cy="6" r="2" />
+            <circle cx="7" cy="12" r="2" />
+            <circle cx="16" cy="18" r="2" /></svg
+          ><span class="tools">Ayarlar</span>
+        </button>
         <div class="mode">
           <button id="demo"><i class="dot"></i>Demo</button
           ><button id="real"><i class="dot"></i>Canlı</button>
@@ -1188,7 +1303,7 @@
         const res = await fetch("/api/board", {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Office": access },
-          body: JSON.stringify({ op, ...data }),
+          body: JSON.stringify({ op, version: board.version, ...data }),
           cache: "no-store",
         });
         const result = await res.json();
@@ -1281,16 +1396,26 @@
       }
       function planDemo(d) {
         d.stage = "PLANNED";
+        const prompts = [
+          "Yakınlaştırma seviyesi değiştiğinde kullanıcının seçimi korunsun mu?",
+          "Bu seçim sonraki oturumda da hatırlansın mı?",
+        ];
+        const count = d.dialogue.filter((x) =>
+          prompts.includes(x.question),
+        ).length;
         d.questions =
-          d.key === "DEMO-42"
-            ? ["Kısıtlı durumu için farklı bir etiket ister misin?"]
+          !d.delegated && d.key === "MAP-108" && prompts[count]
+            ? [prompts[count]]
             : [];
         d.intent = {
           goal: d.issue.summary,
           assumptions: [
-            d.key === "DEMO-42"
-              ? "Mevcut durum kodları korunacak. Yeni durum arayüzde “Kısıtlı” olarak gösterilecek."
-              : "Mevcut ayarlar ve diğer ekranların davranışı korunacak.",
+            d.key === "MAP-108"
+              ? d.dialogue.at(-1)?.answer ||
+                "Yakınlaştırma değişse de kullanıcının etiket tercihi korunacak."
+              : d.key === "DEMO-42"
+                ? "Mevcut durum kodları korunacak. Yeni durum arayüzde “Kısıtlı” olarak gösterilecek."
+                : "Mevcut ayarlar ve diğer ekranların davranışı korunacak.",
           ],
           acceptance: [
             {
@@ -1316,7 +1441,7 @@
         };
         pushEvent(d, d.stage, "planner");
       }
-      const draftsKey = "task-board-demo-3a";
+      const draftsKey = "task-board-demo-3c";
       function storeDemo() {
         try {
           localStorage.setItem(
@@ -1342,7 +1467,38 @@
       function demoAction(d, a, data) {
         if (a === "plan") {
           d.scope = data.scope;
-          (data.answers || []).forEach(
+          const clean = (v) =>
+            v
+              .split(/(?<=[.!?;:,])\s+|\n+/)
+              .filter((x) => {
+                const key = x
+                  .toLocaleLowerCase("tr")
+                  .replaceAll("ı", "i")
+                  .replaceAll("ö", "o")
+                  .replaceAll("ş", "s")
+                  .replace(/[.!?,:;]/g, "")
+                  .trim()
+                  .replace(/\s+/g, " ");
+                if (
+                  [
+                    "takil kafana gore",
+                    "kafana gore takil",
+                    "kalanini sen tamamla",
+                    "kafana gore devam et",
+                    "sen karar ver",
+                  ].includes(key)
+                ) {
+                  d.delegated = true;
+                  return false;
+                }
+                return true;
+              })
+              .join("\n")
+              .trim();
+          d.delegated = !!(data.delegate || d.delegated);
+          data.answers = data.answers.map(clean);
+          data.feedback = clean(data.feedback);
+          data.answers.forEach(
             (answer, i) =>
               answer.trim() &&
               d.dialogue.push({ question: d.questions[i], answer }),
@@ -1456,6 +1612,7 @@
       function draft() {
         const key = JSON.stringify([
           online,
+          board.profile,
           item.key,
           item.revision,
           item.issueRevision,
@@ -1497,9 +1654,15 @@
             (filter ? "Eşleşme yok" : "Henüz görev yok") +
             "</div>";
         $("connection").textContent = online
-          ? board.pilot
-            ? "Sentetik pilot"
-            : board.driver + " · yerel oturum"
+          ? board.setup
+            ? "İlk kurulum"
+            : board.pilot
+              ? "Sentetik pilot"
+              : board.driver +
+                " · " +
+                (board.profile === "default"
+                  ? "yerel oturum"
+                  : board.profile || "yerel oturum")
           : "Örnek veriler";
         $("demo").classList.toggle("selected", !online);
         $("real").classList.toggle("selected", online);
@@ -1621,7 +1784,6 @@
         );
       }
       function editor() {
-        const qs = item.questions || [];
         return (
           "<h2>" +
           (item.stage === "NEW" ? "Görevi planla" : "Planı düzenle") +
@@ -1636,22 +1798,7 @@
             "Analiste not",
             "Örn. Sadece arayüzdeki etiketi değiştir. (İsteğe bağlı)",
           ) +
-          (qs.length
-            ? group(
-                "Analiz soruları · yanıtlamak isteğe bağlı",
-                list(
-                  qs,
-                  (q, i) =>
-                    '<label class="field">' +
-                    esc(q) +
-                    '<textarea data-answer="' +
-                    i +
-                    '" maxlength="3000" placeholder="Boş bırakabilirsin">' +
-                    esc(draft().answers[i]) +
-                    "</textarea></label>",
-                ),
-              )
-            : "") +
+          analystPrompt(false) +
           '<h3 class="field">Kullanılabilecek repolar</h3>' +
           repoPicker(true)
         );
@@ -1698,14 +1845,27 @@
               bullets(a.constraints),
             true,
           ) +
-          (p.risks?.length ? group("Riskler", bullets(p.risks)) : "") +
-          (item.questions?.length
-            ? group(
-                "Açık notlar · yanıt gerekmiyor",
-                bullets(item.questions) +
-                  para("İstersen Planı düzenle ile yanıt ekleyebilirsin."),
-              )
-            : "")
+          (p.risks?.length ? group("Riskler", bullets(p.risks)) : "")
+        );
+      }
+      function analystPrompt(inline) {
+        const q = item.questions?.[0];
+        if (item.delegated)
+          return '<div class="infobox">Yanıtların korundu. Kalan kararlar için yeni soru sorulmayacak.</div>';
+        if (!q) return "";
+        return (
+          '<div class="cell" style="margin:12px 0"><small class="sun">Analist · İsteğe bağlı</small><label class="field">' +
+          esc(q) +
+          '<textarea data-answer="0" maxlength="3000" placeholder="Yanıtını yaz veya “takıl kafana göre” de.">' +
+          esc(draft().answers[0]) +
+          "</textarea></label>" +
+          (inline
+            ? '<div class="row" style="flex-wrap:wrap">' +
+              cmd("plan", "Yanıtı gönder", false) +
+              cmd("delegate", "Kalanını sen tamamla") +
+              "</div>"
+            : "") +
+          "</div>"
         );
       }
       function diffs() {
@@ -1879,12 +2039,15 @@
               : s === "PLANNED" && !d.issueChanged
                 ? cmd("back", "Vazgeç", false)
                 : "") +
+              (d.delegated
+                ? ""
+                : cmd("delegate", "Kalanını sen tamamla", false)) +
               cmd("plan", s === "PLANNED" ? "Yeniden planla" : "Planı oluştur"),
           ];
         }
         if (s === "PLANNED")
           return [
-            planView(),
+            analystPrompt(true) + planView(),
             cmd("edit", "Planı düzenle", false) +
               cmd("implement", "Onayla ve kodla"),
           ];
@@ -1983,6 +2146,17 @@
         renderQueue();
         syncScene();
         let d = item;
+        if (board.setup) {
+          $("middle").innerHTML =
+            '<div class="panel empty"><h2>Piksel Ofis’i yapılandır</h2>' +
+            para(
+              board.problem ||
+                "Bağlantıları ve ilk yerel reponu ekle. Örnek verilerle başlamak için Demo sekmesini kullan.",
+            ) +
+            '<button id="startSetup" class="primary">Ayarları aç</button></div>';
+          $("startSetup").onclick = openSettings;
+          return;
+        }
         if (!d) {
           $("middle").innerHTML =
             '<div class="panel empty"><h2>Görev seç</h2>' +
@@ -2057,11 +2231,17 @@
         try {
           let b = current
             ? await api("list")
-            : { tasks: demos, repos: fakeRepos, limit: 3, pilot: false };
+            : {
+                tasks: demos,
+                repos: fakeRepos,
+                limit: demoLimit,
+                pilot: false,
+              };
           if (req !== lastRequest) return;
           let next = b.tasks.find((d) => d.key === selected) || b.tasks[0],
             rev = JSON.stringify([
               current,
+              b.version,
               next?.key,
               next?.revision,
               next?.issueRevision,
@@ -2087,7 +2267,7 @@
           }
           let detail =
             current && next && next.stage !== "ERROR"
-              ? await api("detail", { key: next.key })
+              ? await api("detail", { key: next.key, version: b.version })
               : next;
           if (req !== lastRequest) return;
           if (next?.stage === "ERROR")
@@ -2178,6 +2358,7 @@
           );
       };
       function picker() {
+        if (board.setup) return openSettings();
         popup(
           "Görev ekle",
           para(
@@ -2319,10 +2500,21 @@
         ],
       };
       function submit(action) {
+        const delegate = action === "delegate";
+        if (delegate) action = "plan";
         const d = item,
+          version = board.version,
           live = online,
           params = { key: d.key, revision: d.revision, action };
         if (d.job || busy) return;
+        if (
+          action === "implement" &&
+          d.stage === "PLANNED" &&
+          draft().answers.some((v) => v.trim())
+        ) {
+          toast("Yazdığın yanıtı önce plana uygula veya boş bırak.");
+          return;
+        }
         if (action === "plan") {
           let { scope, feedback, answers } = draft();
           if (!scope.length) {
@@ -2333,6 +2525,7 @@
             scope,
             answers,
             feedback,
+            delegate,
             issueRevision: d.issueRevision,
           });
         }
@@ -2347,6 +2540,7 @@
         async function send() {
           if (
             live !== online ||
+            version !== board.version ||
             d.key !== item?.key ||
             d.revision !== item?.revision ||
             d.issueRevision !== item?.issueRevision
@@ -2464,6 +2658,7 @@
         }
         submit(a);
       });
+      /*SETTINGS_JS*/
       sync(true);
     </script>
   </body>

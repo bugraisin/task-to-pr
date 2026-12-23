@@ -64,7 +64,7 @@ class BrowserBoard(unittest.TestCase):
                     obj,
                     acceptance=[],
                     assumptions=["Keep existing labels."],
-                    questions=["Timeout?", "Label?"],
+                    questions=["Hangi etiket?"] + [f"Extra {i}?" for i in range(49)],
                 )
             if "Design a minimal" in system:
                 return dict(obj, questions=["Format?"])
@@ -76,10 +76,17 @@ class BrowserBoard(unittest.TestCase):
         self.assertIn("Keep existing labels.", d["intent"]["assumptions"])
         self.assertEqual(d["intent"]["acceptance"][0]["behavior"], d["intent"]["goal"])
         self.assertEqual(d["intent"]["acceptance"][0]["id"], "AC-1")
-        self.assertEqual(d["questions"], ["Timeout?", "Label?", "Format?"])
+        self.assertEqual(d["questions"], ["Hangi etiket?"])
+        self.assertEqual(observed[0]["question_budget"], 1)
+        self.assertIn("status.py", observed[0]["context"]["model"]["sources"])
+        self.assertNotIn("questions", observed[1]["intent"])
+        self.assertEqual(observed[1]["issue"], d["issue"])
         self.assertIn("Etiketi düzelt", observed[1]["clarifications"])
         self.assertEqual(list(observed[1]["context"]), ["model"])
-        d = self.act("plan", scope=["model"], answers=["", "Kısıtlı"])
+        d = self.act("plan", scope=["model"], answers=["Kısıtlı"])
+        self.assertEqual(d["questions"], [])
+        self.assertEqual(observed[-2]["question_budget"], 1)
+        self.assertEqual(d["dialogue"][-1]["question"], "Hangi etiket?")
         self.assertEqual(d["stage"], "PLANNED")
         self.assertEqual(len(d["dialogue"]), 2)
         self.assertIn("Etiketi düzelt", observed[-1]["clarifications"])
@@ -87,6 +94,40 @@ class BrowserBoard(unittest.TestCase):
         d = self.act("implement", confirm=True)
         self.assertEqual(list(d["diffs"]), ["model"])
         self.assertFalse(self.run_task.work("viewer").exists())
+
+    def test_optional_followups_and_handoff(self):
+        original = self.fake.reply
+        observed = []
+
+        def stub(system, data):
+            result = original(system, data)
+            if "Extract intent" in system:
+                observed.append(data)
+                return dict(
+                    result,
+                    questions=[
+                        "Seçim korunsun mu?" if len(observed) == 1 else "Diğer oturumda da mı?"
+                    ],
+                )
+            return result
+
+        self.fake.reply = stub
+        d = self.act("plan")
+        self.assertEqual(d["questions"], ["Seçim korunsun mu?"])
+        d = self.act("plan", answers=["Evet"])
+        self.assertEqual(d["questions"], ["Diğer oturumda da mı?"])
+        d = self.act("plan", answers=["Sadece bu cihazda. Takıl kafana göre!"])
+        self.assertEqual(d["stage"], "PLANNED")
+        self.assertTrue(d["delegated"])
+        self.assertEqual(d["questions"], [])
+        self.assertTrue(observed[-1]["finish_with_assumptions"])
+        self.assertIn("Evet", observed[-1]["clarifications"])
+        self.assertIn("Sadece bu cihazda.", observed[-1]["clarifications"])
+        self.assertEqual(self.act("plan", feedback="Ek not")["questions"], [])
+        self.assertEqual(observed[-1]["question_budget"], 0)
+
+    def test_handoff_button(self):
+        self.assertTrue(self.act("plan", delegate=True)["delegated"])
 
     def test_empty_plan_retries_once_and_recovers_without_answers(self):
         original = self.fake.reply
@@ -103,6 +144,7 @@ class BrowserBoard(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(d["stage"], "QUESTIONS")
         self.assertIsNone(d["plan"])
+        self.assertEqual(d["questions"], [])
         self.fake.reply = original
         d = self.act("plan")
         self.assertEqual(d["stage"], "PLANNED")
