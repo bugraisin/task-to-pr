@@ -4,6 +4,25 @@ Tek bir Jira kaydını, birden çok Git reposunda incelenebilir değişikliklere
 
 **[Şirket bilgisayarında Kimi'ye verilecek kurulum rehberi](KIMI_SETUP.md)** · [Örnek proje envanteri](repos.example.json) · [Testler](tests/)
 
+## Piksel Ofis
+
+![Piksel Ofis, DEMO-42 görevi ve iki repo](docs/office.png)
+
+**Hemen dene** · Klondaki [taskpr/web/index.html](taskpr/web/index.html) dosyasını tarayıcıda aç. Demo sekmesinde üç örnek görev var. Çalışan adlarına tıklayabilir, olay seçebilir, hızı değiştirebilir ve tam ekrana geçebilirsin. GitHub dosya sayfası HTML kaynak kodunu gösterir.
+
+**Canlı takip** · Proje kökünde ayrı bir terminal aç.
+
+```bash
+python -m taskpr.office
+```
+
+[127.0.0.1:8765](http://127.0.0.1:8765) adresinde Canlı sekmesini aç. İkinci terminalde akışı başlat. Özel envanter kullandıysan iki komuta da aynı `--config` yolunu ver. Birden fazla görevin varsa üstteki listeden seçim yap. Yeşil repo etiketi o an tek bir repoda yapılan işlemi gösterir. Planlama gibi toplu işlerde aday repolar birlikte görünür.
+
+- Görev değiştikçe masalar aydınlanır. Test hatası, insan onayı ve çalışan ajan ayrı gösterilir. Kurye rol değişimini temsil eder.
+- Bir olaya tıklamak oynatmayı o noktaya alır. **Şimdi** ile canlı görüntüye dön. Oynatmayı durdurmak terminaldeki görevi etkilemez.
+- Canlı görünüm son 100 yerel görevin her biri için en fazla 300 olay okur. Yenileme aralığı yaklaşık 1,3 saniyedir. Kısa adımlar geçmişte görülebilir. Eski kayıtlar yalnızca ana aşamaları gösterebilir.
+- Sunucu yalnız 127.0.0.1 üzerinde dinler. Ekran görev anahtarlarını ve repo adlarını içerir. Kimlik doğrulaması yoktur. Portu dışarı açma. API üzerinden onay, kod değişikliği veya push yapılamaz.
+
 ## İlk deneme • ağ ve API anahtarı olmadan
 
 Python 3.10+, Git 2.28+ ve Pydantic 2 gerekir. Hazır bir sanal ortamda bağımlılığı bir defa kur.

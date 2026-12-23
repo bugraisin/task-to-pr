@@ -50,6 +50,12 @@ python demo.py --pilot kimi
 
 Her iki pilot da üç yerel repo kurar ve bir **run komutu yazdırır**. Komutu operatöre ver. Jira olmadan yalnızca plan aşamasını sınamak için o komutta run yerine plan yaz. Pilotun ürettiği --config yolunu bütün komutlarda koru. DEMO-42'nin model ve viewer repolarını seçtiğini ve billing'i dışarıda bıraktığını doğrula. Pilot commit aşamasında durur. Kimi yanıtını ve rol başarısını sonuçları görmeden başarılı sayma.
 
+### Piksel ofiste izle
+
+Akışı başlatmadan önce ayrı bir terminalde `python -m taskpr.office --config "PİLOT_ENVANTER_YOLU"` çalıştır. Pilotun yazdırdığı komuttaki --config değerini aynen kullan. Standart repos.local.json için yalnızca `python -m taskpr.office` yeterlidir. [Yerel panel](http://127.0.0.1:8765) üzerinden Canlı sekmesine geç. Görev ilk olay gelince görünür. Demo sekmesi bağımsız bir örnek oynatır.
+
+Takip kayıtları .local/tasks/ANAHTAR/office.jsonl içindedir. Akışı ayrı bir terminalde yürüt. Görsel yalnız izleme içindir. Yerel süreci sunucuya taşıma ve şirket bilgisi içeren ekran görüntülerini paylaşma.
+
 ## 4. Jira ve yerel proje envanteri
 
 Operatörün yetkilendirdiği temiz test klonlarını kullan. Her birinde origin URL'lerini ve hedef dalı kontrol et. Operatör güncel veriyi `git fetch origin` ile alsın. Ana çalışma dizinindeki commit edilmemiş değişiklikler analize girmez.

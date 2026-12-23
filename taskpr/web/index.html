@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Piksel Ofis • Task to PR</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #151719;
+        color: #f7f3e8;
+        font:
+          15px system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        --sun: #ffd16c;
+        --ink: #222528;
+        --line: #393d40;
+        --dim: #b4bab9;
+        --mint: #77e0ba;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: #292d30;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      button:hover,
+      select:hover {
+        background: #373c40;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 3px;
+      }
+      button,
+      header,
+      .row,
+      .tools,
+      .modes,
+      .brand,
+      .controls,
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+      main {
+        max-width: 1510px;
+        margin: auto;
+        padding: 0 clamp(16px, 3.5vw, 60px) 32px;
+      }
+      header {
+        height: 84px;
+        justify-content: space-between;
+      }
+      .brand {
+        gap: 13px;
+      }
+      .brand b {
+        font-size: 22px;
+        letter-spacing: -1px;
+      }
+      .brand .sep {
+        border-left: 1px solid #45484b;
+        padding-left: 14px;
+        margin-left: 2px;
+        font-size: 14px;
+        color: var(--dim);
+      }
+      .brand svg {
+        width: 37px;
+        height: 35px;
+        stroke: none;
+      }
+      .tools {
+        gap: 14px;
+      }
+      .modes {
+        background: #0f1113;
+        border: 1px solid var(--line);
+        padding: 4px;
+        border-radius: 10px;
+        gap: 3px;
+      }
+      .modes button {
+        color: #adb2b3;
+        border: none;
+        background: none;
+        padding: 8px 16px;
+      }
+      .modes button[aria-pressed="true"] {
+        color: #fff5db;
+        background: #333639;
+        box-shadow: 0 1px 4px #0007;
+      }
+      .dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #7c8387;
+        flex: none;
+      }
+      #live[aria-pressed="true"] .dot,
+      .go {
+        background: var(--mint);
+        box-shadow: 0 0 9px #77e0ba66;
+      }
+      #demo[aria-pressed="true"] .dot {
+        background: var(--sun);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(288px, 24vw, 354px);
+        gap: 18px;
+      }
+      .scene,
+      .info,
+      .events {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        overflow: hidden;
+        background: #1f2225;
+      }
+      .scene {
+        display: flex;
+        flex-direction: column;
+      }
+      #room {
+        position: relative;
+        flex-grow: 1;
+        display: grid;
+        align-content: center;
+        background: #101214;
+        isolation: isolate;
+      }
+      #world {
+        position: relative;
+        width: 100%;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+      .plate {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        border-radius: 4px;
+        background: #24262cfa;
+        color: #fffcf0;
+        border: 1px solid #171925;
+        box-shadow: 0 2px 0 #0005;
+        padding: 4px 9px;
+        font:
+          bold clamp(10px, 0.97vw, 15px) ui-monospace,
+          monospace;
+        gap: 7px;
+        letter-spacing: -0.2px;
+        white-space: nowrap;
+      }
+      .plate i {
+        background: var(--c);
+        height: 7px;
+        width: 7px;
+      }
+      .plate.active {
+        background: var(--sun);
+        color: #282218;
+        box-shadow:
+          0 0 0 2px #ffe7a1,
+          0 3px 0 2px #563c29;
+        z-index: 1;
+      }
+      .plate.active:after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 100%;
+        transform: translateX(-50%);
+        border: 7px solid transparent;
+        border-top-color: var(--sun);
+      }
+      .plate.active i {
+        background: #342819;
+      }
+      .plate:hover {
+        transform: translate(-50%, -105%);
+        background: #3d4048;
+      }
+      .plate.active:hover {
+        background: #ffe29e;
+      }
+      .controls {
+        border-top: 1px solid var(--line);
+        padding: 15px 17px;
+        min-height: 70px;
+      }
+      .controls button {
+        justify-content: center;
+        min-width: 35px;
+        padding: 8px;
+      }
+      .controls #play {
+        background: var(--sun);
+        color: #202022;
+        border-color: var(--sun);
+      }
+      .controls #play svg {
+        fill: currentColor;
+      }
+      .controls #play:hover {
+        background: #ffe2a3;
+      }
+      input[type="range"] {
+        cursor: pointer;
+        flex: 1;
+        min-width: 24px;
+        width: 100%;
+        accent-color: var(--sun);
+        height: 6px;
+      }
+      .mono,
+      .stamp,
+      time,
+      .phase {
+        font:
+          13px ui-monospace,
+          Consolas,
+          monospace;
+      }
+      .muted,
+      time {
+        color: var(--dim);
+      }
+      #index {
+        min-width: 54px;
+        text-align: center;
+      }
+      #speed {
+        width: 43px;
+      }
+      #latest {
+        display: none;
+        color: var(--mint);
+      }
+      .row,
+      .bar {
+        justify-content: space-between;
+      }
+      #room:fullscreen {
+        display: grid;
+        place-items: center;
+        background: #131519;
+      }
+      #room:fullscreen #world {
+        width: min(100vw, 163vh);
+      }
+      .info {
+        padding: 21px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--dim);
+        letter-spacing: 1.35px;
+        text-transform: uppercase;
+      }
+      .badge {
+        font:
+          600 11px ui-monospace,
+          monospace;
+        background: #373531;
+        padding: 4px 7px;
+        color: var(--sun);
+        border-radius: 4px;
+      }
+      #task {
+        width: 100%;
+        font:
+          bold 18px ui-monospace,
+          monospace;
+        background-color: #292c30;
+        padding: 11px 10px;
+        color: #fff3d5;
+        border-color: #45494e;
+      }
+      #repos {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        max-height: 76px;
+        overflow: auto;
+      }
+      .repo {
+        font:
+          12px ui-monospace,
+          monospace;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        color: #c6ccce;
+        border-radius: 5px;
+        background: #2c3034;
+        overflow-wrap: anywhere;
+      }
+      .repo svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
+      .repo.on {
+        background: #223f38;
+        color: #94f1c9;
+        box-shadow: inset 0 0 0 1px #36604e;
+      }
+      #detail {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        margin-top: 2px;
+      }
+      .eyebrow + div {
+        margin-top: 8px;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.55px;
+        line-height: 1.2;
+        margin: 5px 0 7px;
+      }
+      #what {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #c5cacb;
+        min-height: 40px;
+        overflow-wrap: anywhere;
+      }
+      #phase {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font:
+          600 12px ui-monospace,
+          monospace;
+        color: var(--mint);
+        margin-bottom: 9px;
+      }
+      #steps {
+        display: grid;
+        flex: 1;
+        align-content: space-evenly;
+        gap: 2px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      .step {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        min-height: 31px;
+        color: #989fa3;
+        font-size: 13px;
+      }
+      .step span {
+        font: 12px monospace;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1px solid #494e51;
+      }
+      .step em {
+        margin-left: auto;
+        font-size: 11px;
+        font-style: normal;
+      }
+      .step.now {
+        color: var(--sun);
+        font-weight: 650;
+      }
+      .step.now span {
+        background: var(--sun);
+        color: #191b1e;
+        border-color: var(--sun);
+      }
+      .step.done {
+        color: #d2d7d6;
+      }
+      .step.done span {
+        background: #24433c;
+        color: var(--mint);
+        border: none;
+      }
+      .events {
+        margin-top: 18px;
+      }
+      .bar {
+        padding: 14px 20px;
+      }
+      .bar b {
+        font-size: 15px;
+      }
+      .bar button {
+        font-size: 12px;
+        background: transparent;
+        color: var(--dim);
+        border: none;
+      }
+      .bar button:hover {
+        color: white;
+      }
+      .event {
+        display: grid;
+        grid-template-columns: 76px 136px minmax(0, 1fr) minmax(80px, 19%);
+        gap: 14px;
+        align-items: center;
+        text-align: left;
+        width: 100%;
+        background: none;
+        color: #dadddb;
+        border: 0;
+        border-top: 1px solid #34383b;
+        border-radius: 0;
+        padding: 13px 20px;
+        font-size: 13px;
+        font-weight: 450;
+      }
+      .event .who {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 600;
+      }
+      .event > * {
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .event > span:last-child {
+        text-align: right;
+      }
+      .event:hover {
+        background: #282c30;
+      }
+      .event:first-child {
+        background: #24282a;
+      }
+      .small {
+        font-size: 12px;
+        color: #9ea5a5;
+      }
+      .note {
+        margin: 13px 2px;
+        line-height: 1.5;
+      }
+      #popup {
+        position: absolute;
+        left: 50%;
+        bottom: 10px;
+        transform: translateX(-50%);
+        padding: 14px 40px 14px 16px;
+        background: #1c1e22f7;
+        box-shadow: 0 5px 20px #10101055;
+        border-radius: 9px;
+        max-width: 90%;
+        width: 375px;
+        font-size: 13px;
+        border: 1px solid #54595a;
+        z-index: 3;
+      }
+      #popup button {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        background: none;
+        border: none;
+      }
+      #popup p {
+        margin: 6px 0;
+        line-height: 1.4;
+        color: #d8d9d7;
+      }
+      .row small {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      #notice {
+        display: none;
+        background: #23282b;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #e9dfcd;
+        line-height: 1.6;
+      }
+      @media (max-width: 1120px) {
+        main {
+          padding: 0 18px;
+        }
+        .grid {
+          gap: 12px;
+          grid-template-columns: minmax(0, 1fr) 270px;
+        }
+        .info {
+          gap: 10px;
+          padding: 15px;
+        }
+        .step {
+          min-height: 27px;
+        }
+        header {
+          height: 74px;
+        }
+        .plate {
+          padding: 3px 5px;
+        }
+      }
+      @media (max-width: 920px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .info {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px 22px;
+        }
+        .info > * {
+          grid-column: 1;
+          min-width: 0;
+        }
+        #steps {
+          grid-column: 2;
+          grid-row: 1/6;
+          border: 0;
+          padding: 0;
+        }
+        .plate {
+          font-size: clamp(10px, 1.55vw, 14px);
+        }
+        .events {
+          margin-top: 12px;
+        }
+        .controls {
+          padding: 10px;
+          min-height: 54px;
+        }
+        .bar {
+          padding: 10px 16px;
+        }
+      }
+      @media (max-width: 620px) {
+        main {
+          padding: 0 9px 18px;
+        }
+        header {
+          height: 63px;
+        }
+        .brand b {
+          font-size: 18px;
+        }
+        .brand {
+          gap: 7px;
+        }
+        .brand svg {
+          width: 30px;
+        }
+        .modes button {
+          padding: 6px 9px;
+          font-size: 12px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .brand .sep,
+        .controls #prev,
+        .plate i,
+        .event > span:last-child {
+          display: none;
+        }
+        .controls {
+          gap: 6px;
+        }
+        .plate {
+          font-size: clamp(8px, 2.3vw, 12px);
+          padding: 2px 4px;
+        }
+        .plate.active {
+          box-shadow:
+            0 0 0 1px #ffe7a1,
+            0 2px 0 1px #563c29;
+        }
+        .info {
+          gap: 9px 13px;
+          padding: 13px;
+          grid-template-columns: 1.08fr 1fr;
+        }
+        .info .eyebrow {
+          font-size: 10px;
+          letter-spacing: 0.6px;
+        }
+        .badge {
+          font-size: 9px;
+        }
+        .step {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .step em {
+          display: none;
+        }
+        #task {
+          font-size: 15px;
+          padding: 8px;
+        }
+        .repo {
+          font-size: 11px;
+          padding: 4px;
+        }
+        #detail {
+          padding-top: 10px;
+        }
+        #what {
+          font-size: 12px;
+        }
+        .event {
+          grid-template-columns: 59px 85px minmax(0, 1fr);
+          gap: 7px;
+          font-size: 11px;
+          padding: 12px 10px;
+        }
+        .event time {
+          font-size: 10px;
+        }
+        .event .who {
+          gap: 4px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        #phase {
+          font-size: 10px;
+        }
+        .controls #latest {
+          font-size: 10px;
+          padding: 5px;
+        }
+        #index {
+          font-size: 11px;
+          min-width: 43px;
+        }
+        #popup {
+          bottom: 4px;
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 32 30" shape-rendering="crispEdges">
+            <path fill="#ffc865" d="M3 10h22v2h5v10h-6v3H5v-3H3z" />
+            <path fill="#151719" d="M25 15h2v4h-2z" />
+            <path fill="#f19a48" d="M5 22h19v3H5zM2 27h25v2H2z" />
+            <path
+              fill="#fff5ce"
+              d="M7 8V4h2V1h2v4H9v3zm7 0V5h2V1h2v5h-2v2zM6 12h3v5H6z"
+            /></svg
+          ><b>Piksel Ofis</b><span class="sep">Task to PR</span>
+        </div>
+        <div class="tools">
+          <div class="modes">
+            <button id="demo"><i class="dot"></i>Demo</button
+            ><button id="live"><i class="dot"></i>Canlı</button>
+          </div>
+        </div>
+      </header>
+      <div id="notice"></div>
+      <div class="grid">
+        <section class="scene">
+          <div id="room">
+            <div id="world">
+              <canvas
+                width="512"
+                height="314"
+                aria-label="Altı çalışma masası olan animasyonlu piksel ofis"
+              ></canvas>
+              <div id="popup" hidden>
+                <strong id="person"></strong
+                ><button aria-label="Kapat" id="close">✕</button>
+                <p id="job"></p>
+                <div id="recent" class="small"></div>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="Duraklat"></button
+            ><button id="prev" aria-label="Önceki adım"></button
+            ><button id="next" aria-label="Sonraki adım"></button
+            ><input
+              type="range"
+              step="1"
+              min="0"
+              max="15"
+              value="0"
+              aria-label="Olayı seç"
+              id="progress"
+            /><span class="mono" id="index"></span
+            ><button id="latest">Şimdi</button
+            ><button id="speed" aria-label="Oynatma hızı">1×</button
+            ><button id="expand" aria-label="Tam ekran"></button>
+          </div>
+        </section>
+        <aside class="info">
+          <div class="row">
+            <label class="eyebrow" for="task">JIRA görevi</label
+            ><span class="badge" id="mode"></span>
+          </div>
+          <select id="task"></select>
+          <div>
+            <span class="eyebrow">Repolar</span>
+            <div id="repos"></div>
+          </div>
+          <div id="detail">
+            <div id="phase"></div>
+            <h2 id="worker"></h2>
+            <div id="what"></div>
+          </div>
+          <div id="steps"></div>
+        </aside>
+      </div>
+      <section class="events">
+        <div class="bar">
+          <div class="row"><b>Olay akışı</b><small id="count"></small></div>
+          <button id="more">Tümünü göster ↓</button>
+        </div>
+        <div id="log"></div>
+      </section>
+      <div class="small note" id="foot"></div>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        C = document.querySelector("canvas"),
+        ctx = C.getContext("2d"),
+        W = C.width,
+        H = C.height;
+      const roles = [
+          "analyst",
+          "planner",
+          "engineer",
+          "verifier",
+          "reviewer",
+          "author",
+        ],
+        names = [
+          "Analyst",
+          "Planner",
+          "Engineer",
+          "Verifier",
+          "Reviewer",
+          "PR Author",
+        ],
+        colors = [
+          "#ffa99a",
+          "#c09aff",
+          "#74d9fd",
+          "#83dfae",
+          "#f6d37b",
+          "#ef9fca",
+        ];
+      const jobs = [
+        "Jira kaydını inceler, kabul kriterlerini ve açık soruları çıkarır.",
+        "İlgili repoları ve kodu inceler, değişiklik planını çıkarır.",
+        "Onaylı dosyalarda kod ve test değişiklikleri hazırlar.",
+        "Test sonuçlarını kabul kriterleriyle karşılaştırır.",
+        "Değişiklikleri, olası hataları ve uyumluluk risklerini inceler.",
+        "İnsan incelemesi için PR açıklamasını ve kontrol listesini yazar.",
+      ];
+      const xs = [102, 256, 410, 410, 256, 102],
+        ys = [156, 156, 156, 265, 265, 265];
+      let g = ctx;
+      const ink = "#392c38";
+      function r(x, y, w, h, c) {
+        g.fillStyle = c;
+        g.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+      }
+      function box(x, y, w, h, c, b = ink, l = 1) {
+        r(x, y, w, h, b);
+        r(x + l, y + l, w - 2 * l, h - 2 * l, c);
+      }
+      function line(x, y, x2, y2, c) {
+        let n = Math.max(Math.abs(x2 - x), Math.abs(y2 - y), 1);
+        for (let j = 0; j <= n; j++)
+          r(x + ((x2 - x) * j) / n, y + ((y2 - y) * j) / n, 1, 1, c);
+      }
+      function shadow(x, y, w, h, c = "#30313738") {
+        r(x + 3, y, w - 6, h, c);
+        r(x, y + 2, 3, h - 4, c);
+        r(x + w - 3, y + 2, 3, h - 4, c);
+      }
+      let seed = 86;
+      function rnd(n) {
+        seed = (seed * 16807) % 2147483647;
+        return Math.floor((seed / 2147483647) * n);
+      }
+      function plant(x, y, k = 1) {
+        shadow(x - 11, y - 1, 25, 6);
+        box(x - 7, y - 11, 15, 13, "#af5f47");
+        r(x - 5, y - 8, 6, 9, "#de8255");
+        box(x - 9, y - 13, 19, 5, "#f6ab67");
+        r(x - 6, y - 13, 13, 1, "#664736");
+        for (let i = 0; i < 10 * k; i++) {
+          let dx = rnd(26) - 13,
+            dy = 12 + rnd(21 * k);
+          line(x, y - 13, x + dx, y - dy, "#315849");
+          let a = x + dx,
+            b = y - dy;
+          r(a - 4, b - 5, 9, 8, "#275849");
+          r(a - 2, b - 7, 5, 11, "#275849");
+          r(a - 3, b - 5, 6, 7, i % 2 ? "#4c9160" : "#5aa467");
+          r(a - 2, b - 5, 3, 3, "#95c968");
+          r(a - 1, b - 6, 2, 1, "#b1d975");
+        }
+      }
+      function windowArt(x, w) {
+        box(x, 6, w, 52, "#82594d");
+        box(x + 2, 8, w - 4, 47, "#84babe", "#493c45");
+        for (let j = 0; j < 34; j++)
+          r(
+            x + 3,
+            9 + j,
+            w - 6,
+            1,
+            ["#76b1c4", "#86c2ce", "#9acecf", "#b8ded6", "#f9dbac"][
+              Math.floor(j / 7)
+            ],
+          );
+        for (let j = 0; j < 3; j++) {
+          let a = x + 7 + rnd(w - 34),
+            b = 15 + rnd(13);
+          r(a, b, 21, 3, "#f1f0d8");
+          r(a + 5, b - 2, 10, 2, "#f1f0d8");
+          r(a + 9, b - 4, 4, 2, "#fff6d8");
+        }
+        for (let i = x + 3; i < x + w - 9; i += 8) {
+          let h = 5 + rnd(19);
+          let col = ["#73939d", "#678492", "#9caba7"][rnd(3)];
+          r(i, 54 - h, 7, h, col);
+          r(i, 54 - h, 7, 1, "#d3cbc0");
+          for (let k = 3; k < h - 2; k += 4)
+            for (let l = 1; l < 6; l += 3)
+              r(i + l, 54 - h + k, 2, 2, rnd(5) ? "#a9c8c5" : "#ffe0a3");
+        }
+        for (let i = 0; i < 3; i++) {
+          let u = x + Math.floor(((w - 5) * i) / 2) + 1;
+          r(u, 8, 3, 47, "#795b4d");
+          r(u, 8, 1, 46, "#fff2cc");
+        }
+        for (let i = 0; i < 5; i++) {
+          r(x + 2, 10 + i * 3, w - 4, 2, "#816a5877");
+          r(x + 2, 9 + i * 3, w - 4, 1, "#fedca8");
+        }
+        r(x + 7, 9, 1, 26, "#f9d498");
+        r(x + 6, 34, 3, 3, "#92684d");
+        r(x + 3, 37, w - 6, 2, "#f9dba4");
+        r(x + 3, 39, w - 6, 1, "#886354");
+        box(x - 2, 55, w + 4, 5, "#af7955");
+        r(x, 56, w, 1, "#ffdda9");
+      }
+      function shelves(x, y, w) {
+        box(x, y, w, 44, "#9b674d");
+        r(x + 1, y + 1, w - 2, 2, "#d19a68");
+        for (let j = 0; j < 2; j++) {
+          let b = y + 4 + j * 19;
+          box(x + 3, b, w - 6, 17, "#69463d");
+          let i = x + 5;
+          while (i < x + w - 8) {
+            let h = 9 + rnd(6),
+              k = 3 + rnd(3);
+            r(
+              i,
+              b + 16 - h,
+              k,
+              h,
+              [
+                "#dc805f",
+                "#e6b661",
+                "#849bb1",
+                "#76a591",
+                "#d3baa3",
+                "#b1634f",
+              ][rnd(6)],
+            );
+            r(i, b + 18 - h, k - 1, 1, "#ffe6ba");
+            r(i, b + 14, k - 1, 1, "#674738");
+            i += k + 1;
+          }
+        }
+      }
+      function wall() {
+        r(0, 0, W, H, "#353441");
+        r(4, 3, 504, 82, "#d4b588");
+        for (let i = 6; i < W - 3; i += 16) {
+          r(i, 3, 1, 67, "#b79a78");
+          r(i + 1, 3, 1, 67, "#eac898");
+        }
+        r(4, 3, W - 8, 3, "#98674c");
+        r(4, 62, 504, 15, "#996949");
+        r(4, 63, 504, 2, "#f4ca8a");
+        r(4, 66, 504, 5, "#ae7954");
+        r(4, 74, 504, 2, "#563f3e");
+        for (let j = 76; j < 311; j += 16)
+          for (let i = 4; i < 508; i += 16) {
+            r(i, j, 16, 16, ((i + j) / 16) % 2 ? "#67908a" : "#6e948c");
+            r(i, j, 16, 1, "#50797355");
+            r(i, j, 1, 16, "#8db2a070");
+            for (let k = 0; k < 19; k++) {
+              r(
+                i + rnd(15),
+                j + rnd(15),
+                2,
+                1,
+                k % 2 ? "#dff0bd14" : "#142e3917",
+              );
+            }
+          }
+        for (let i = 0; i < 9; i++)
+          r(
+            4,
+            76 + i,
+            504,
+            1,
+            "#192c32" + (85 - i * 8).toString(16).padStart(2, "0"),
+          );
+        for (let x of [45, 344]) {
+          windowArt(x, 122);
+          for (let j = 0; j < 85; j++) {
+            let a = x + 6 - Math.floor(j * 0.48);
+            r(a, 76 + j, 52, 1, "#ffe5a637");
+            r(a + 59, 76 + j, 49, 1, "#ffe5a631");
+          }
+        }
+        box(179, 10, 64, 42, "#d6a266", "#684438", 2);
+        box(182, 13, 58, 36, "#b47b4d", "#945c43");
+        for (let k = 0; k < 9; k++) {
+          let x = 185 + (k % 3) * 17 + rnd(4),
+            y = 16 + Math.floor(k / 3) * 10 + rnd(3);
+          r(x + 1, y + 1, 12, 8, "#926042");
+          r(x, y, 12, 8, ["#f9d987", "#d0ece2", "#ec997a", "#fff6d2"][rnd(4)]);
+          r(x + 5, y, 2, 2, "#b65342");
+          r(x + 2, y + 4, 8, 1, "#6c584355");
+          r(x + 2, y + 6, 5, 1, "#6c584355");
+        }
+        for (let j = -11; j <= 11; j++) {
+          let d = Math.floor(Math.sqrt(121 - j * j));
+          r(264 - d, 27 + j, d * 2 + 1, 1, "#583f41");
+          if (Math.abs(j) < 10) {
+            let a = Math.floor(Math.sqrt(90 - j * j));
+            r(264 - a, 27 + j, 2 * a + 1, 1, "#fff1c9");
+          }
+        }
+        for (let i = 0; i < 12; i++) {
+          let a = (i * Math.PI) / 6;
+          r(264 + 8 * Math.cos(a), 27 + 8 * Math.sin(a), 1, 1, ink);
+        }
+        line(264, 27, 260, 23, ink);
+        line(264, 27, 271, 25, ink);
+        r(263, 26, 3, 3, "#af5246");
+        box(287, 11, 44, 43, "#8a5745");
+        box(289, 13, 40, 39, "#f6dbac");
+        r(292, 16, 34, 26, "#417080");
+        r(315, 19, 6, 6, "#f7ce66");
+        r(316, 18, 4, 8, "#f7ce66");
+        for (let i = 0; i < 34; i++) {
+          let h = Math.floor(
+            Math.max(0, 17 - Math.abs(i - 12), 14 - Math.abs(i - 25)),
+          );
+          r(292 + i, 42 - h, 1, h, i < 19 ? "#70ac8d" : "#528775");
+          if (h > 12) r(292 + i, 42 - h, 1, 3, "#fdf0ce");
+          r(292 + i, 42 - (i % 9 < 5 ? 4 : 5), 1, 5, "#314d50");
+        }
+        r(298, 47, 22, 1, "#8a5745");
+        shelves(6, 41, 35);
+        shelves(470, 41, 35);
+        plant(24, 93, 1.3);
+        plant(490, 89, 1.35);
+        for (let x of [12, 472]) {
+          box(x, 198, 28, 48, "#8e9494");
+          r(x + 2, 199, 24, 4, "#d6ccae");
+          for (let i = 0; i < 3; i++) {
+            box(x + 2, 205 + 13 * i, 24, 12, "#afb1a4", "#585966");
+            r(x + 10, 207 + 13 * i, 8, 3, "#6e665e");
+            r(x + 11, 207 + 13 * i, 6, 1, "#fff2c8");
+          }
+        }
+        plant(24, 201);
+        box(474, 181, 23, 20, "#e1ccab");
+        box(478, 177, 15, 10, "#fff6d7");
+        box(474, 187, 23, 5, "#635663");
+        r(478, 189, 3, 1, "#9df6b4");
+        r(478, 195, 15, 2, "#6b6661");
+        shadow(9, 140, 29, 7);
+        box(12, 115, 22, 28, "#d5cab3");
+        box(15, 99, 16, 16, "#80c7d7");
+        r(17, 101, 3, 11, "#c8ecdc");
+        r(16, 110, 14, 3, "#5889ab");
+        box(16, 121, 14, 14, "#666973");
+        r(18, 121, 3, 5, "#e46f5a");
+        r(24, 121, 3, 5, "#6cb8cf");
+        plant(488, 148, 1.5);
+        plant(21, 294, 1.35);
+        plant(489, 295, 1.4);
+        for (let i = 0; i < 4; i++) r(i, 0, 1, H, "#422e38");
+        r(508, 0, 4, H, "#422e38");
+        r(0, H - 4, W, 4, "#392e36");
+        r(4, H - 7, W - 8, 3, "#896345");
+      }
+      const floor = document.createElement("canvas");
+      floor.width = W;
+      floor.height = H;
+      g = floor.getContext("2d");
+      wall();
+      g = ctx;
+      const hair = [
+          "#9c462b",
+          "#443031",
+          "#2e2530",
+          "#5b3628",
+          "#ad6d36",
+          "#352e41",
+        ],
+        skin = [
+          "#ffc199",
+          "#e8a170",
+          "#f1ad78",
+          "#9c5941",
+          "#fec699",
+          "#c48058",
+        ],
+        tint = [
+          "#d76258",
+          "#8d68c2",
+          "#3786b7",
+          "#349373",
+          "#c18730",
+          "#bd5687",
+        ];
+      function sprite(x, y, rows, pal, scale = 1) {
+        for (let j = 0; j < rows.length; j++)
+          for (let i = 0; i < rows[j].length; i++) {
+            let color = pal[rows[j][i]];
+            if (color) r(x + i * scale, y + j * scale, scale, scale, color);
+          }
+      }
+      const heads = [
+        [
+          "....#####.....",
+          "...#hhhhh#....",
+          "..#hlllhhh#...",
+          ".#hllhhhhhh#..",
+          ".#hhhhhhhhhh#.",
+          ".#hhshhssshh#.",
+          ".#hssssssssh#.",
+          ".hhsssssssshh.",
+          ".#hssssssssh#.",
+          ".#hsscsscssh#.",
+          ".#hhssssssh##.",
+          ".#hh#ssss#hh#.",
+          "..##.####.##..",
+        ],
+        [
+          ".....####.....",
+          "...##hhhh##...",
+          "..#hhllhhhh#..",
+          "..#hllhhhhlh#.",
+          ".#hhhhhhhhhh#.",
+          ".#hhhhsssssh#.",
+          ".#hhsssssssh#.",
+          "..#sssssssss#.",
+          "..#sssssssss#.",
+          "..#sscsscss#..",
+          "...#sssssss#..",
+          "....#sssss#...",
+          ".....#####....",
+        ],
+        [
+          "....##..##....",
+          "...#hh##hh##..",
+          "..#hhhhhhhlh#.",
+          ".#hlllhhhhhh#.",
+          ".#hhhhhhhhh#..",
+          ".#hhsssshhsh#.",
+          ".#hssssssssh#.",
+          "..#sssssssss#.",
+          "..#sssssssss#.",
+          "..#sscsscss#..",
+          "...#sssssss#..",
+          "....#sssss#...",
+          ".....#####....",
+        ],
+        [
+          "....####......",
+          "..##hhhh##....",
+          ".#hlhhhhhh##..",
+          ".#hhhlhhhhhh#.",
+          "#hlhhhhhlhhh#.",
+          "#hhhhhhhhhhh#.",
+          ".#hhsssssshh#.",
+          ".#hssssssssh#.",
+          "..#ssssssss#..",
+          "..#sscsscss#..",
+          "..#ssssssss#..",
+          "...##ssss##...",
+          ".....####.....",
+        ],
+        [
+          "......###.....",
+          ".....#hhh#....",
+          "...##hhhl##...",
+          "..#hlllhhhh#..",
+          ".#hllhhhhhhh#.",
+          ".#hhhhhhssss#.",
+          ".#hhlssssssh#.",
+          ".#hhsssssssh#.",
+          ".#hsssssssss#.",
+          ".#hsscsscss#..",
+          ".#h#sssssss#..",
+          "..#h#sssss#...",
+          "...#.#####....",
+        ],
+        [
+          "....#####.....",
+          "...#hhhhh##...",
+          "..#hhllhhhh#..",
+          ".#hhllhhhlhh#.",
+          ".#hhhhhhhhhh#.",
+          ".#hhsssssshh#.",
+          ".#hssssssssh#.",
+          "..#sssssssss#.",
+          "..#sssssssss#.",
+          "..#sscsscss#..",
+          "...#hhhhshh#..",
+          "...#hhssshh#..",
+          "....#######...",
+        ],
+      ];
+      function staff(i, x, y, t, on) {
+        let up = on
+            ? Math.floor(Math.sin(t * 9) * 1.15)
+            : Math.floor(Math.sin(t * 2 + i) * 0.8),
+          b = y - 40 + up;
+        let col = colors[i];
+        box(x - 19, y - 18, 38, 40, "#454052", ink, 2);
+        r(x - 16, y - 15, 32, 20, "#665369");
+        box(x - 14, y - 17, 29, 24, tint[i], ink, 2);
+        r(x - 6, y - 16, 14, 14, col);
+        r(x - 5, y - 16, 10, 5, skin[i]);
+        r(x - 3, y - 11, 5, 6, i === 1 || i === 5 ? ink : "#fff4d9");
+        sprite(
+          x - 14,
+          b,
+          heads[i],
+          {
+            "#": ink,
+            h: hair[i],
+            l: [
+              "#d97443",
+              "#87594a",
+              "#594458",
+              "#98563b",
+              "#db9e50",
+              "#645069",
+            ][i],
+            s: skin[i],
+            c: "#e57a68",
+          },
+          2,
+        );
+        let blink = (t * 1.4 + i * 0.83) % 5 < 0.17;
+        for (let l of [-4, 5]) {
+          r(x + l, b + 14, 3, blink ? 1 : 4, "#2d2431");
+          if (!blink) r(x + l, b + 14, 1, 1, "#fff3de");
+        }
+        r(x, b + 20, 4, 1, "#9a524b");
+        if (i === 1 || i === 4) {
+          for (let l of [-7, 3]) {
+            r(x + l, b + 13, 8, 2, ink);
+            r(x + l, b + 14, 1, 5, ink);
+            r(x + l + 7, b + 14, 1, 5, ink);
+            r(x + l, b + 18, 8, 1, ink);
+          }
+          r(x, b + 14, 4, 1, ink);
+        }
+        if (i === 2 || i === 3) {
+          r(x - 14, b + 5, 3, 13, ink);
+          r(x + 11, b + 5, 3, 13, ink);
+          r(x - 11, b + 3, 22, 2, ink);
+          for (let s of [-15, 10]) box(x + s, b + 12, 6, 9, col);
+        }
+        if (i === 0) r(x - 11, b + 8, 6, 2, "#f6ca58");
+      }
+      function station(i, t, on) {
+        let x = xs[i],
+          y = ys[i],
+          col = colors[i],
+          mir = i % 3 === 1 ? -1 : 1;
+        shadow(x - 53, y + 8, 115, 27);
+        shadow(x - 45, y + 24, 95, 13, "#182c333d");
+        box(x - 51, y - 10, 103, 9, "#8f5d45");
+        r(x - 49, y - 9, 99, 3, "#e6aa68");
+        box(x - 49, y + 12, 18, 22, "#925338");
+        box(x + 31, y + 12, 18, 22, "#925338");
+        for (let j of [-47, 33])
+          for (let k of [20, 27]) {
+            box(x + j, y + k, 14, 6, "#bd8050", "#794737");
+            r(x + j + 4, y + k + 1, 6, 1, "#f5d696");
+          }
+        r(x - 3, y + 4, 6, 24, ink);
+        r(x - 12, y + 28, 25, 3, ink);
+        r(x - 12, y + 29, 4, 4, ink);
+        r(x + 9, y + 29, 4, 4, ink);
+        if (on) {
+          let a = 0.35 + 0.18 * Math.sin(t * 4);
+          let grad = g.createRadialGradient(x, y, 5, x, y, 70);
+          grad.addColorStop(0, "rgba(255,223,94," + a + ")");
+          grad.addColorStop(1, "#ffcc5500");
+          r(x - 70, y - 70, 140, 135, grad);
+          for (let j of [-55, 51]) {
+            r(x + j, y + 18, 5, 2, "#ffdb6b");
+            r(x + j, y + 6, 2, 14, "#ffdb6b");
+            r(x + j, y - 10, 4, 2, "#ffdb6b");
+          }
+        }
+        let px = x - 9 * mir;
+        staff(i, px, y, t, on && signal === "Çalışıyor");
+        box(x - 52, y - 3, 105, 24, "#b87a4f", ink, 2);
+        r(x - 50, y - 1, 101, 16, "#ecb977");
+        r(x - 50, y, 101, 2, "#ffd999");
+        r(x - 50, y + 14, 101, 2, "#ffdb96");
+        r(x - 47, y + 18, 94, 1, "#945139");
+        for (let k = 0; k < 7; k++)
+          r(x - 48 + ((k * 27) % 81), y + ((k * 19) % 11), 10, 1, "#dc9b5e");
+        box(px - 12, y + 6, 25, 8, "#c1c3b2", "#574b45");
+        for (let j = -10; j < 10; j += 3) {
+          r(px + j, y + 8, 2, 1, "#727777");
+          r(px + j, y + 10, 2, 1, "#727777");
+        }
+        for (let s of [-1, 1]) {
+          let yy =
+            y +
+            1 +
+            (on && signal === "Çalışıyor"
+              ? Math.round(1.8 * Math.sin(t * 17 + i + s))
+              : 0);
+          box(px + (s === 1 ? 7 : -16), yy - 8, 10, 13, tint[i]);
+          r(px + (s === 1 ? 8 : -15), yy - 5, 8, 4, col);
+          box(px + (s === 1 ? 5 : -13), yy + 1, 9, 7, skin[i]);
+        }
+        let mx = x + 22 * mir;
+        r(mx - 3, y - 2, 6, 14, "#4f4950");
+        box(mx - 10, y + 9, 21, 4, "#7c7473");
+        box(mx - 17, y - 18, 35, 25, "#4d4c59", ink, 2);
+        r(mx - 15, y - 16, 31, 18, "#202d40");
+        r(mx - 14, y - 15, 29, 1, on ? col : "#526176");
+        for (let j = 0; j < 5; j++) {
+          let len = 4 + ((i * 7 + j * 3) % 13),
+            yy = y - 12 + j * 3;
+          let start = mx - 12 + (j % 3) * 2;
+          r(
+            start,
+            yy,
+            on ? len : len - 2,
+            1,
+            on ? [col, "#ffe193", "#8fe0bb"][j % 3] : "#62878e",
+          );
+          if (on && j === 4)
+            r(
+              start + len + 2,
+              yy - 1,
+              2,
+              2,
+              (t * 3) % 2 < 1 ? "#ffffff" : "#294354",
+            );
+        }
+        r(mx + 10, y + 4, 3, 1, "#93e7b2");
+        if (i % 2 === 1) r(mx - 13, y + 2, 5, 6, "#ffce5a");
+        let ux = x - 40 * mir;
+        box(ux - 4, y + 1, 10, 10, col);
+        r(ux - 2, y + 2, 6, 2, "#7b463b");
+        r(ux + 6, y + 4, 2, 4, ink);
+        r(ux - 2, y + 5, 2, 4, "#ffffff8c");
+        for (let j = 0; j < 2; j++) {
+          let h = (t * 7 + j * 6 + i) % 13;
+          r(ux + Math.sin(t * 3 + j) * 2, y - 1 - h, 2, 3, "#fff8e4a0");
+        }
+        r(ux - 7, y + 12, 16, 2, "#c48756");
+        let ax = x + 43 * mir;
+        box(ax - 5, y + 1, 11, 13, "#fff1cc", "#935f41");
+        for (let j = 0; j < 3; j++) r(ax - 3, y + 5 + j * 2, 6, 1, "#989282");
+        r(ax - 4, y + 2, 5, 2, col);
+        if (on) {
+          let ax = x + mir * 33,
+            ay = y - 39 + Math.floor(Math.sin(t * 3) * 1.5);
+          const cola =
+            signal === "Hata"
+              ? "#ff8e75"
+              : signal === "Onay bekliyor"
+                ? "#ffe3a0"
+                : "#bcf6cd";
+          box(ax - 10, ay - 6, 21, 14, cola, ink);
+          r(ax - 9, ay - 5, 19, 1, "#fff3d1");
+          r(ax - 5, ay + 8, 5, 2, ink);
+          r(ax - 4, ay + 7, 3, 2, cola);
+          if (signal === "Hata") {
+            r(ax - 1, ay - 4, 3, 6, ink);
+            r(ax - 1, ay + 3, 3, 2, ink);
+          } else if (signal === "Onay bekliyor" || signal === "Son kayıt") {
+            r(ax - 4, ay - 3, 3, 8, ink);
+            r(ax + 2, ay - 3, 3, 8, ink);
+          } else if (i === 2) {
+            for (let k = -3; k <= 3; k++) {
+              r(ax - 7 + Math.abs(k), ay + k, 2, 1, ink);
+              r(ax + 6 - Math.abs(k), ay + k, 2, 1, ink);
+              r(ax - Math.round(k / 2), ay + k, 1, 1, ink);
+            }
+          } else {
+            for (let q = 0; q < 3; q++)
+              r(
+                ax - 6 + 5 * q,
+                ay - 1 - Math.round(Math.sin(6 * t - q)),
+                3,
+                3,
+                ink,
+              );
+          }
+        }
+        if (on && signal === "Çalışıyor") {
+          for (let j = 0; j < 3; j++) {
+            let a = (t * 14 + 13 * j) % 35;
+            let sx = x + mir * (34 + 5 * (j % 2)),
+              sy = y - 25 - a;
+            if (a < 24) {
+              r(sx - 2, sy, 5, 1, "#fff8ad");
+              r(sx, sy - 2, 1, 5, "#fff8ad");
+            }
+          }
+        }
+      }
+      function cat(x, y, t) {
+        shadow(x - 10, y + 6, 24, 5);
+        let rows = [
+          "...........o....o",
+          "..........ooo..oo",
+          "........#.ooooooo",
+          "..ooooooo.o#oo#oo",
+          ".ooooboooooowwwo.",
+          "oooboooboooowww..",
+          "o.oooooooowwww...",
+          "...w.....w..w....",
+        ];
+        sprite(
+          x - 13,
+          y - 7,
+          rows,
+          { o: "#e38941", b: "#af522c", w: "#fff2d0", "#": ink },
+          2,
+        );
+        r(x - 15, y + 1 - Math.round(Math.sin(t * 5)), 3, 4, "#e68d41");
+      }
+      function runner(x, y, t, dir) {
+        g.save();
+        g.translate(Math.round(x), Math.round(y));
+        g.scale(dir, 1);
+        shadow(-9, -1, 22, 5);
+        let j = Math.floor(t * 10) % 2;
+        box(-6, -9, 5, 10 - j * 3, "#40485c");
+        box(1, -9, 5, 7 + j * 3, "#40485c");
+        g.translate(0, j - 1);
+        box(-8, -21, 16, 15, "#d97744");
+        r(-6, -18, 12, 3, "#ffcd72");
+        box(-7, -32, 17, 14, "#e8a677");
+        r(5, -27, 2, 3, ink);
+        box(-9, -35, 18, 7, "#fbaa4c");
+        r(5, -30, 8, 2, ink);
+        r(-7, -28, 5, 6, "#673b36");
+        box(0, -19, 15, 11, "#fff3cb");
+        line(1, -18, 7, -13, "#c69354");
+        line(7, -13, 13, -18, "#c69354");
+        r(6, -14, 3, 2, "#d56f4e");
+        g.restore();
+      }
+      let transit = null,
+        clock = 0,
+        focus = -1,
+        freeze = false,
+        signal = "";
+      function draw(t) {
+        g.drawImage(floor, 0, 0);
+        for (let i = 0; i < 6; i++) {
+          station(i, t, focus === i);
+          if (i === 2 && transit && transit.y <= 210)
+            runner(transit.x, transit.y, t, transit.dir);
+        }
+        cat(175 + Math.round(Math.sin(t * 0.35) * 21), 289, t);
+        if (transit && transit.y > 210)
+          runner(transit.x, transit.y, t, transit.dir);
+      }
+      const icons = {
+        play: "M6 4l13 8-13 8z",
+        pause: "M6 5h4v14H6z M14 5h4v14h-4z",
+        prev: "M5 5v14 M19 6l-10 6 10 6z",
+        next: "M19 5v14 M5 6l10 6-10 6z",
+        expand: "M4 9V4h5 M15 4h5v5 M4 15v5h5 M20 15v5h-5",
+        repo: "M5 6v10a3 3 0 003 3h11V3H8a3 3 0 00-3 3z M5 17a3 3 0 013-3h11 M9 7h5",
+      };
+      function icon(id) {
+        return (
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+          icons[id] +
+          '"/></svg>'
+        );
+      }
+      for (let k of ["prev", "next", "expand"]) $(k).innerHTML = icon(k);
+      let person = -1;
+      const plates = names.map((n, i) => {
+        let el = document.createElement("button");
+        el.className = "plate";
+        el.style.cssText =
+          "left:" +
+          (xs[i] / W) * 100 +
+          "%;top:" +
+          ((ys[i] - 49) / H) * 100 +
+          "%;--c:" +
+          colors[i];
+        el.innerHTML = "<i></i>" + n;
+        el.onclick = () => {
+          person = person === i ? -1 : i;
+          showPerson();
+        };
+        $("world").append(el);
+        return el;
+      });
+      function showPerson() {
+        $("popup").hidden = person < 0;
+        if (person < 0) return;
+        $("person").textContent = names[person];
+        $("person").style.color = colors[person];
+        $("job").textContent = jobs[person];
+        let a = events
+          .slice(0, index + 1)
+          .reverse()
+          .find((e) => e.role === roles[person]);
+        $("recent").textContent = a
+          ? time(a) + " · " + label(a) + (a.repo ? " · " + a.repo : "")
+          : "Bu görevde henüz çalışmadı.";
+      }
+      $("close").onclick = () => {
+        person = -1;
+        showPerson();
+      };
+      const work = [
+        "Kabul kriterlerini çıkarıyor",
+        "Değişiklik planını hazırlıyor",
+        "Kod ve testleri yazıyor",
+        "Test kanıtlarını kontrol ediyor",
+        "Kod değişikliklerini inceliyor",
+        "PR açıklamasını yazıyor",
+      ];
+      const captions = {
+        INTAKE: "Jira kaydı okunuyor",
+        ROUTING: "Bağımlılıklar taranıyor",
+        QUESTIONS: "Gereksinim için yanıt bekleniyor",
+        PLANNED: "Plan hazır · IMPLEMENT onayı bekleniyor",
+        PREPARING: "Çalışma alanı hazırlanıyor",
+        EDITING: "Yama uygulanıyor",
+        PATCHED: "Yama hazır · VERIFY onayı bekleniyor",
+        TESTING: "Yerel testler çalışıyor",
+        FAILED: "Test başarısız · geri bildirim gerekiyor",
+        BLOCKED: "İncelemede engel bulundu",
+        REVIEWED: "İnceleme bitti · COMMIT onayı bekleniyor",
+        COMMITTING: "Yerel commit oluşturuluyor",
+        COMMITTED: "Commit hazır · yayın onayı bekleniyor",
+        PUBLISHING: "Branch ve PR gönderiliyor",
+        AWAITING_HUMAN_REVIEW: "PR açık · insan incelemesi bekleniyor",
+        STOPPED: "Akış duraklatıldı",
+        ERROR: "İşlem durdu · terminali kontrol et",
+      };
+      const label = (e) =>
+        captions[e.stage] || work[roles.indexOf(e.role)] || "İşleniyor";
+      const status = (e) =>
+        ["FAILED", "BLOCKED", "ERROR"].includes(e.stage)
+          ? "Hata"
+          : [
+                "QUESTIONS",
+                "PLANNED",
+                "PATCHED",
+                "REVIEWED",
+                "COMMITTED",
+                "AWAITING_HUMAN_REVIEW",
+              ].includes(e.stage)
+            ? "Onay bekliyor"
+            : e.stage === "STOPPED"
+              ? "Duraklatıldı"
+              : "Çalışıyor";
+      function sample(key, repos, fault) {
+        const list = [
+          ["INTAKE", 0],
+          ["AGENT", 0],
+          ["ROUTING", 1],
+          ["AGENT", 1],
+          ["PLANNED", 1],
+          ["PREPARING", 2],
+          ...repos.map((_, i) => ["AGENT", 2, i]),
+          ["PATCHED", 2],
+          ...repos.map((_, i) => ["TESTING", 3, i]),
+        ];
+        if (fault)
+          list.push(
+            ["FAILED", 3, 1],
+            ["AGENT", 2, 1],
+            ["PATCHED", 2],
+            ["TESTING", 3, 1],
+          );
+        list.push(
+          ["AGENT", 3],
+          ["AGENT", 4],
+          ["AGENT", 5, 0],
+          ["REVIEWED", 5],
+          ["COMMITTING", 5],
+          ["COMMITTED", 5],
+          ...repos.map((_, i) => ["PUBLISHING", 5, i]),
+          ["AWAITING_HUMAN_REVIEW", 5],
+        );
+        return {
+          key,
+          events: list.map(([stage, id, n], i) => ({
+            stage,
+            role: roles[id],
+            repo: repos[n],
+            repos,
+            at: new Date(2026, 3, 15, 10, 24, i * 8).toISOString(),
+          })),
+        };
+      }
+      const samples = [
+        sample("DEMO-42", ["model", "viewer"], true),
+        sample("MAP-108", ["geo-api", "web-map", "legend"], false),
+        sample("APP-217", ["auth-service"], false),
+      ];
+      const time = (e) =>
+        new Date(e.at).toLocaleTimeString("tr-TR", { hour12: false });
+      let live = false,
+        connected = true,
+        historyMode = false,
+        rows = samples,
+        events = [],
+        selected = "",
+        index = 0,
+        more = false,
+        speed = 1,
+        playing = true,
+        elapsed = 0,
+        last = performance.now(),
+        lastFrame = 0,
+        req = 0,
+        move = null,
+        version = "",
+        pending = false;
+      function changeRole(to) {
+        if (to === focus) return;
+        if (
+          focus >= 0 &&
+          to >= 0 &&
+          !matchMedia("(prefers-reduced-motion:reduce)").matches
+        ) {
+          let a = focus,
+            b = to,
+            ay = a > 2 ? 300 : 193,
+            by = b > 2 ? 300 : 193,
+            x = xs[a],
+            nx = xs[b],
+            path = [[x, ay]];
+          if (by !== ay) {
+            let side = x >= 256 ? 335 : 178;
+            path.push([side, ay], [side, by]);
+          }
+          path.push([nx, by]);
+          move = { path, start: clock };
+        } else move = null;
+        focus = to;
+        plates.forEach((p, i) => p.classList.toggle("active", i === focus));
+      }
+      function animate(now) {
+        let delta = Math.min(120, now - last);
+        last = now;
+        if (!freeze) {
+          clock += delta / 1000;
+          if (playing && events.length && (!live || historyMode)) {
+            elapsed += delta * speed;
+            if (elapsed > 3400) {
+              elapsed = 0;
+              if (index < events.length - 1) index++;
+              else if (!live) index = 0;
+              else {
+                historyMode = false;
+                playing = false;
+              }
+              render();
+            }
+          }
+        }
+        if (now - lastFrame > 50) {
+          lastFrame = now;
+          transit = null;
+          if (move) {
+            let path = move.path,
+              k =
+                ((clock - move.start) / Math.min(1.5, 2.8 / speed)) *
+                (path.length - 1),
+              p = Math.floor(k);
+            if (p >= path.length - 1) {
+              move = null;
+            } else {
+              let [x, y] = path[p],
+                [a, b] = path[p + 1],
+                f = k - p;
+              transit = {
+                x: x + f * (a - x),
+                y: y + f * (b - y),
+                dir: a >= x ? 1 : -1,
+              };
+            }
+          }
+          draw(clock);
+        }
+        requestAnimationFrame(animate);
+      }
+      function controls() {
+        let paused = freeze || (!playing && historyMode);
+        $("play").innerHTML = icon(paused ? "play" : "pause");
+        $("play").setAttribute("aria-label", paused ? "Oynat" : "Duraklat");
+        $("progress").max = Math.max(0, events.length - 1);
+        $("progress").value = index;
+        $("index").textContent =
+          (events.length ? index + 1 : 0) + " / " + events.length;
+        $("latest").style.display = live && historyMode ? "block" : "none";
+        $("speed").textContent = speed + "×";
+        for (let id of ["play", "prev", "next", "progress", "speed"])
+          $(id).disabled = !events.length;
+        $("prev").disabled = index === 0;
+        $("next").disabled = index >= events.length - 1;
+      }
+      function seek(i) {
+        if (!events.length) return;
+        index = Math.min(events.length - 1, Math.max(0, Number(i)));
+        elapsed = 0;
+        historyMode = true;
+        playing = false;
+        freeze = true;
+        move = null;
+        render();
+        move = null;
+      }
+      $("play").onclick = () => {
+        if (freeze) {
+          freeze = false;
+          if (live && index === events.length - 1) {
+            historyMode = false;
+            playing = false;
+          } else {
+            if (index === events.length - 1) index = 0;
+            playing = true;
+          }
+        } else {
+          freeze = true;
+          historyMode = true;
+          playing = false;
+        }
+        render();
+      };
+      $("progress").oninput = (e) => seek(e.target.value);
+      $("prev").onclick = () => seek(index - 1);
+      $("next").onclick = () => seek(index + 1);
+      $("latest").onclick = () => {
+        index = events.length - 1;
+        historyMode = freeze = playing = false;
+        render();
+      };
+      $("speed").onclick = () => {
+        speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+        if (live && !historyMode) {
+          index = 0;
+          historyMode = playing = true;
+          freeze = false;
+          elapsed = 0;
+        }
+        render();
+      };
+      $("expand").onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if ($("room").requestFullscreen)
+          await $("room").requestFullscreen();
+        else $("room").scrollIntoView();
+      };
+      $("more").onclick = () => {
+        more = !more;
+        render();
+      };
+      function text(id, value) {
+        $(id).textContent = value;
+      }
+      function render() {
+        let e = events[index],
+          row = rows.find((t) => t.key === selected),
+          id = e ? roles.indexOf(e.role) : -1;
+        let state = e ? status(e) : "Beklemede";
+
+        if (live && !historyMode && e && !row?.active && state === "Çalışıyor")
+          state = "Son kayıt";
+        if (live && !connected && !historyMode) state = "Bağlantı kesildi";
+        signal = state;
+        changeRole(id);
+        let warm = state === "Onay bekliyor",
+          color =
+            state === "Hata"
+              ? "#ff9981"
+              : warm
+                ? "#ffcf69"
+                : state === "Çalışıyor"
+                  ? "#82e2b4"
+                  : "#bcc4c9";
+        $("phase").style.color = color;
+        $("phase").innerHTML =
+          '<i class="dot" style="background:currentColor"></i>' + state;
+        text("worker", id >= 0 ? names[id] : e ? "Akış durdu" : "Ofis boş");
+        text(
+          "what",
+          e
+            ? (state === "Son kayıt" ? "Son olay · " : "") +
+                label(e) +
+                (e.repo ? " · " + e.repo : "")
+            : "Yeni bir görev başladığında burada görünecek.",
+        );
+        text(
+          "mode",
+          !live
+            ? "DEMO"
+            : historyMode
+              ? "TEKRAR"
+              : connected
+                ? "CANLI"
+                : "ÇEVRİMDIŞI",
+        );
+        $("repos").replaceChildren();
+        for (let repo of e?.repos || []) {
+          let chip = document.createElement("span");
+          chip.className = "repo" + (e.repo === repo ? " on" : "");
+          chip.innerHTML = icon("repo");
+          chip.append(document.createTextNode(repo));
+          $("repos").append(chip);
+        }
+        if (!e?.repos?.length) text("repos", "—");
+        $("steps").replaceChildren();
+        let past = events.slice(0, index + 1);
+        for (let [k, title] of [
+          "Gereksinim",
+          "Planlama",
+          "Geliştirme",
+          "Test",
+          "Kod inceleme",
+          "Pull request",
+        ].entries()) {
+          let used = past.some((a) => a.role === roles[k]),
+            active = id === k;
+          let div = document.createElement("div");
+          div.className =
+            "step " + (active ? "now" : used && k < id ? "done" : "");
+          div.innerHTML =
+            "<span>" +
+            (used && !active && k < id ? "✓" : "0" + (k + 1)) +
+            "</span>" +
+            title +
+            (active ? "<em>" + names[k] + "</em>" : "");
+          $("steps").append(div);
+        }
+        text("count", "· " + past.length);
+        $("log").replaceChildren();
+        past
+          .reverse()
+          .slice(0, more ? 300 : 4)
+          .forEach((item, i) => {
+            let row = document.createElement("button"),
+              k = roles.indexOf(item.role),
+              pos = index - i;
+            row.className = "event";
+            row.innerHTML =
+              '<time></time><span class="who"><i class="dot"></i></span><span></span><span class="mono muted"></span>';
+            row.children[0].textContent = time(item);
+            row.querySelector("i").style.background = colors[k] || "#777";
+            row.children[1].append(names[k] || "Sistem");
+            row.children[2].textContent = label(item);
+            row.children[3].textContent = item.repo || selected;
+            row.onclick = () => seek(pos);
+            $("log").append(row);
+          });
+        $("more").hidden = past.length <= 4 && !more;
+        text("more", more ? "Daralt ↑" : "Tümünü göster ↓");
+        text(
+          "foot",
+          live
+            ? "Yalnızca izleme · Onaylar terminalden verilir. Geçmişi oynatmak gerçek akışı değiştirmez."
+            : "Örnek akış · Masalardaki isimlere tıkla veya bir olaya dön. Bu gösterim gerçek işlem yapmaz.",
+        );
+        showPerson();
+        controls();
+      }
+      function setRows(list, key, initial = false) {
+        rows = list;
+        let row =
+          list.find((t) => t.key === key) ||
+          list.find((t) => t.active) ||
+          list[0];
+        $("task").replaceChildren();
+        for (let a of list) {
+          let option = document.createElement("option");
+          option.value = a.key;
+          option.textContent = a.key + (live && a.active ? "  • aktif" : "");
+          $("task").append(option);
+        }
+        if (!list.length) $("task").append(new Option("Görev yok", ""));
+        $("task").disabled = !list.length;
+        selected = row?.key || "";
+        $("task").value = selected;
+        events = row?.events || [];
+        if (initial) {
+          historyMode = false;
+          freeze = false;
+          playing = !live;
+          elapsed = 0;
+          person = -1;
+          more = false;
+          focus = -1;
+          plates.forEach((el) => el.classList.remove("active"));
+          move = null;
+        }
+        index =
+          live && !historyMode
+            ? Math.max(0, events.length - 1)
+            : initial
+              ? Math.min(6, events.length - 1)
+              : Math.min(index, Math.max(0, events.length - 1));
+        render();
+      }
+      $("task").onchange = (e) => setRows(rows, e.target.value, true);
+      function notice(msg) {
+        text("notice", msg);
+        $("notice").style.display = msg ? "block" : "none";
+      }
+      async function poll() {
+        if (!live || pending) return;
+        if (!["127.0.0.1", "localhost"].includes(location.hostname)) {
+          connected = false;
+          notice(
+            "Canlı izleme için proje dizininde python -m taskpr.office çalıştır ve http://127.0.0.1:8765 adresini aç.",
+          );
+          render();
+          return;
+        }
+        let seq = req;
+        pending = true;
+        try {
+          let res = await fetch("/api/tasks", {
+            cache: "no-store",
+            signal: AbortSignal.timeout(3500),
+          });
+          if (!res.ok) throw Error();
+          let data = await res.json();
+          if (!Array.isArray(data)) throw Error();
+          if (!live || seq !== req) return;
+          connected = true;
+          notice(
+            data.length
+              ? ""
+              : "Henüz görev kaydı yok. İkinci terminalde python flow.py run GÖREV-NO çalıştır veya Demo sekmesini aç.",
+          );
+          let v = JSON.stringify(data);
+          if (v !== version) {
+            version = v;
+            setRows(data, selected, !selected);
+          }
+        } catch (error) {
+          if (live && seq === req) {
+            connected = false;
+            version = "";
+            notice(
+              "Yerel izleme sunucusuna ulaşılamadı. Bağlantı yeniden deneniyor.",
+            );
+            render();
+          }
+        } finally {
+          pending = false;
+        }
+      }
+      function mode(value) {
+        live = value;
+        req++;
+        version = "";
+        connected = true;
+        notice("");
+        $("demo").setAttribute("aria-pressed", !live);
+        $("live").setAttribute("aria-pressed", live);
+        setRows(live ? [] : samples, "", true);
+        if (live) poll();
+      }
+      $("demo").onclick = () => mode(false);
+      $("live").onclick = () => mode(true);
+      mode(
+        location.protocol !== "file:" &&
+          ["localhost", "127.0.0.1"].includes(location.hostname) &&
+          location.hash !== "#demo",
+      );
+      setInterval(poll, 1300);
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

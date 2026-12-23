@@ -106,8 +106,16 @@ class Team:
     def __init__(self, driver):
         self.driver = driver
         self.metrics = []
+        self.observe = None
 
     def ask(self, role, **data):
+        if self.observe:
+            self.observe(
+                "AGENT",
+                role=role,
+                repo=data.get("target") or data.get("change", {}).get("repo"),
+                repos=list(data["context"]) if "context" in data else None,
+            )
         system = instructions(role)
         for attempt in range(2):
             start = time.monotonic()

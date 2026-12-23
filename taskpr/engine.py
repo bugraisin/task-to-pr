@@ -7,6 +7,7 @@ from pathlib import Path
 from . import services
 from .agents import Team
 from .catalog import context, git, inventory, route
+from .office import emit
 from .services import check
 from .workspace import (
     apply,
@@ -48,6 +49,20 @@ class Run:
             "Registry changed. Start a new run after inspection.",
         )
 
+        self.candidates = []
+        self.team.observe = self.observe
+
+    def observe(self, stage, role=None, repo=None, repos=None):
+        if role == "analyst":
+            repos = self.candidates
+        if repos is None:
+            repos = (
+                list(self.changes())
+                if self.state.get("plan")
+                else list(self.state.get("routing", {}))
+            )
+        emit(self.dir, stage, repos, self.state.get("round", 0), repo=repo, role=role)
+
     def save(self, stage, **updates):
         s = self.state
         s.update(updates, stage=stage, key=self.key, config=self.fingerprint)
@@ -60,6 +75,14 @@ class Run:
         )
         self.team.metrics.clear()
         write(self.file, {**s, "integrity": digest(s)})
+        if stage == "FAILED":
+            self.observe(stage, repo=s["failed"][0])
+        elif stage == "PREPARING":
+            remaining = [n for n in self.changes() if n not in s["prepared"]]
+            if remaining:
+                self.observe(stage, repo=remaining[0])
+        elif stage not in ("COMMITTING", "PUBLISHING"):
+            self.observe(stage)
         calls = [m for e in s["events"] for m in e["model_calls"]]
         write(
             self.dir / "metrics.json",
@@ -94,9 +117,12 @@ class Run:
 
     def plan(self, feedback=""):
         self.valid("NEW", "QUESTIONS", "PLANNED")
+        self.observe("INTAKE", repos=[])
         issue = self.issue()
         inv = inventory(self.cfg)
         why = route(issue, self.cfg, inv)
+        self.candidates = list(why)
+        self.observe("ROUTING", repos=self.candidates)
         ctx = context(issue, self.cfg, inv, why)
         check(
             all(v["sources"] for v in ctx.values()),
@@ -253,6 +279,7 @@ class Run:
         check(self.snapshots() == s["snap"], "Patch changed. Refresh first.")
         results = {}
         for n in self.changes():
+            self.observe("TESTING", repo=n)
             results[n] = test_repo(
                 self.work(n),
                 self.cfg.repos[n],
@@ -356,6 +383,7 @@ class Run:
                 snapshot(root, c["files"], s["bases"][n], self.branch) == s["snap"][n],
                 "Unexpected changes",
             )
+            self.observe("COMMITTING", repo=n)
             git(
                 root,
                 "commit",
@@ -401,6 +429,7 @@ class Run:
                 pr = services.existing(r, self.key)
                 check(pr and pr["fromRef"]["latestCommit"] == sha, "Published PR drifted")
                 continue
+            self.observe("PUBLISHING", repo=n)
             publish_ref(root, r, sha, self.branch, s["bases"][n])
             body = s["drafts"][n].copy()
             if s["prs"]:

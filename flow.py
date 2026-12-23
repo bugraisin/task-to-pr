@@ -110,6 +110,9 @@ def main():
                 else ""
             )
         return 2 if stage in ("FAILED", "BLOCKED", "QUESTIONS") else 0
+    except BaseException as error:
+        run.observe("STOPPED" if isinstance(error, (KeyboardInterrupt, EOFError)) else "ERROR")
+        raise
     finally:
         lock.unlink()
 
