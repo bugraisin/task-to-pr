@@ -1,0 +1,4 @@
+{
+  "service": {"path":".local/service","project":"DEMO","slug":"service","base":"develop","components":["Device"],"keywords":["health"],"remote":"ssh://git@bitbucket.example.invalid/DEMO/service.git"},
+  "ui": {"path":".local/ui","project":"DEMO","slug":"ui","base":"develop","components":["Display"],"keywords":["label"],"remote":"ssh://git@bitbucket.example.invalid/DEMO/ui.git"}
+}

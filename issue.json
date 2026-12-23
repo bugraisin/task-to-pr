@@ -1,0 +1,1 @@
+{"key":"DEMO-42","fields":{"components":[{"name":"Device"}],"summary":"Add DEGRADED health status and label","description":"Keep existing statuses. Display DEGRADED as Kısıtlı."}}
