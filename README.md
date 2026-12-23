@@ -6,7 +6,9 @@ Jira görevlerini seçip birden çok Git reposundaki değişiklikleri ve Bitbuck
 
 ## Piksel Ofis
 
-![Piksel Ofis görev yönetimi ve varsayımlarla hazırlanan örnek plan](docs/panel.png)
+Ofis ortada, görevler solda, plan ve onaylar sağda. Telefondan açtığında önce ofis görünür. Karaktere veya ismine tıklayarak ne yaptığını görebilirsin. Ay simgesi gece görünümünü açar. Animasyonu duraklatmak görevleri durdurmaz. Boştaki karakterler mola verir, sorumlusu oldukları işlem başlayınca masalarına dönerler. Ofiste gezen kediye de tıklayabilirsin.
+
+[Önceki yönetim ekranı](docs/panel.png)
 
 İlk kurulumda Python 3.10+, Git 2.28+ ve `python -m pip install -r requirements.txt` gerekir. Windows'ta [Piksel-Ofis.cmd](Piksel-Ofis.cmd) dosyasını aç. Diğer sistemlerde proje kökünden `python -m taskpr.office` çalıştır. Kişisel oturum tarayıcıda açılır. `--no-browser` kullanırsan terminaldeki bağlantıyı aç. Oturum bağlantısını paylaşma ve portu dışarı açma.
 

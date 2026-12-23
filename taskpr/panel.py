@@ -26,7 +26,7 @@ def build():
         if(e.source!==parent||e.data?.kind!=='taskpr-scene')return;
         const list=e.data.items;
         events=list;index=Math.max(0,events.length-1); playing=false;
-        signal=e.data.status;
+        signal=e.data.status; nightMode=!!e.data.night;freeze=!!e.data.stopped;
         changeRole(roles.indexOf(e.data.role));
         showPerson();
       }
@@ -40,7 +40,11 @@ def build():
         """<style>
     html,body{overflow:hidden;background:#151719}main{padding:0;max-width:none}
     header,.info,#notice,.controls,.events,.note{display:none}.grid,.scene{display:block;border:0;border-radius:0}
-    .plate{font-size:clamp(7px,2.1vw,15px);padding:2px 4px;gap:4px}.plate i{display:none}
+    .plate{font-size:clamp(7px,1.65vw,18px);padding:.28em .55em;gap:4px}.plate i{width:.5em;height:.5em}
+    .plate:not(.active){border-color:#ffffff40;background:#242530f5}
+    #world{max-width:calc(100vh * 616 / 346);margin:auto}
+    #room{height:100vh;display:flex;align-items:center}
+    @media(max-width:510px){.plate i{display:none}.plate{padding:1px 3px}}
     </style></head>""",
     )
     page = screen.replace(

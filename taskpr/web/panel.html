@@ -656,7 +656,7 @@
       #office {
         display: block;
         width: 100%;
-        aspect-ratio: 512/314;
+        aspect-ratio: 616/346;
         border: 0;
         background: #121719;
       }
@@ -1064,6 +1064,249 @@
           font-size: 12px;
         }
       }
+      /* Central stage. Keep the task queue, office and approvals visible together. */
+      main {
+        max-width: 2000px;
+        margin: 18px auto;
+        padding: 0 clamp(12px, 1.7vw, 34px);
+        gap: 16px;
+        grid-template-columns: clamp(206px, 17vw, 298px) minmax(0, 1fr) clamp(
+            315px,
+            25vw,
+            435px
+          );
+        grid-template-rows: auto 1fr;
+        grid-template-areas: "queue office task" "queue log task";
+      }
+      #left {
+        grid-area: queue;
+      }
+      #middle {
+        grid-area: task;
+        gap: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        max-height: calc(100dvh - 108px);
+        scrollbar-width: thin;
+        scrollbar-color: #54575b transparent;
+      }
+      #middle > article {
+        flex: none;
+        width: 100%;
+      }
+      #middle .actionbar {
+        gap: 6px;
+        padding: 12px;
+        box-shadow: 0 -3px 12px #0c101478;
+      }
+      #middle .actionbar button {
+        flex: auto;
+        padding: 10px 9px;
+      }
+      #middle .heading,
+      #middle .work {
+        padding: 15px 16px;
+      }
+      #middle .tabs {
+        gap: 0;
+        justify-content: space-between;
+        padding: 0 14px;
+      }
+      #middle .tracker {
+        padding: 2px 10px 14px;
+      }
+      #middle .tracker div {
+        font-size: 10px;
+      }
+      #middle h1 {
+        font-size: clamp(19px, 1.45vw, 24px);
+      }
+      #middle h2 {
+        font-size: 17px;
+      }
+      #middle .tabs button {
+        font-size: 13px;
+      }
+      #right {
+        display: contents;
+      }
+      .livecard {
+        grid-area: office;
+        box-shadow: 0 12px 32px #0002;
+      }
+      .livecard .cardhead {
+        padding: 9px 16px;
+        min-height: 48px;
+      }
+      .lamp {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #80e1af;
+        box-shadow: 0 0 9px #67ffba6b;
+      }
+      .toolsOffice {
+        gap: 14px;
+      }
+      .livebody {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        min-height: 58px;
+      }
+      .livebody .spread {
+        gap: 8px;
+      }
+      .livebody .key {
+        color: var(--sun);
+        order: -1;
+        border-right: 1px solid var(--line);
+        padding-right: 10px;
+      }
+      .livebody p {
+        margin: 0;
+      }
+      .livebody .chips {
+        margin-left: auto;
+      }
+      .livebody .avatar {
+        display: none;
+      }
+      #right > .panel:last-child {
+        grid-area: log;
+      }
+      #right > .panel:last-child .cardhead {
+        padding: 10px 16px;
+        min-height: 44px;
+      }
+      #history {
+        padding: 0 16px;
+        max-height: 225px;
+      }
+      #history .feed {
+        padding: 10px 0;
+        align-items: center;
+      }
+      #history .feed div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #history .feed .dot {
+        margin: 0;
+      }
+      #history .feed time {
+        display: block;
+      }
+      #history p {
+        margin: 0;
+        font-size: 13px;
+      }
+      #history span {
+        font-size: 13px;
+      }
+      @media (max-width: 1150px) {
+        main {
+          gap: 10px;
+          grid-template-columns: 198px minmax(0, 1fr) 295px;
+        }
+        #left .cardhead {
+          padding: 12px;
+        }
+        #left .cardhead strong {
+          font-size: 14px;
+        }
+        #left #pick {
+          padding: 7px;
+        }
+        #middle .heading,
+        #middle .work {
+          padding: 13px;
+        }
+      }
+      @media (max-width: 1010px) {
+        main {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 328px;
+          grid-template-areas: "office task" "queue task" "log task";
+          grid-template-rows: auto auto 1fr;
+        }
+        #queue {
+          display: flex;
+          gap: 6px;
+          overflow: auto;
+        }
+        .queueItem {
+          min-width: 158px;
+          margin: 0;
+          padding: 10px;
+        }
+        .queueItem b {
+          font-size: 13px;
+          max-width: 140px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .queueItem small,
+        .filter,
+        .help,
+        .brand small {
+          display: none;
+        }
+        #left .cardhead {
+          min-height: 40px;
+          padding: 7px 14px;
+        }
+      }
+      @media (max-width: 760px) {
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          margin: 10px auto;
+          padding: 0 9px;
+        }
+        .livecard {
+          order: -1;
+          width: 100%;
+        }
+        #middle {
+          max-height: none;
+          overflow: visible;
+        }
+        #left,
+        #middle,
+        #right > .panel:last-child {
+          width: 100%;
+        }
+        .livebody {
+          gap: 6px;
+          padding: 9px 12px;
+          min-height: 0;
+        }
+        .livebody .chips {
+          margin-left: 0;
+        }
+        .livebody .chip {
+          font-size: 11px;
+        }
+        header {
+          height: 60px;
+        }
+        .livecard .cardhead {
+          min-height: 42px;
+          padding: 8px 14px;
+        }
+        .toolsOffice {
+          gap: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1123,13 +1366,27 @@
       <aside id="right">
         <div class="panel livecard">
           <div class="cardhead">
-            <strong>Ofiste şimdi</strong
-            ><button
-              id="expand"
-              class="quiet"
-              title="Ofisi büyüt"
-              aria-label="Ofisi büyüt"
-            ></button>
+            <strong class="row"><i class="lamp"></i>Ofiste şimdi</strong>
+            <div class="row toolsOffice">
+              <button
+                id="lighting"
+                class="quiet"
+                aria-label="Gece moduna geç"
+                title="Gece moduna geç"
+              ></button>
+              <button
+                id="motion"
+                class="quiet"
+                aria-label="Animasyonu duraklat"
+                title="Animasyonu duraklat"
+              ></button>
+              <button
+                id="expand"
+                class="quiet"
+                title="Ofisi büyüt"
+                aria-label="Ofisi büyüt"
+              ></button>
+            </div>
           </div>
           <iframe
             id="office"
@@ -1670,6 +1927,39 @@
           ? "<b>Yerel oturum</b>Her görev ayrı yürütülür. Kuyruktaki işlemler sırayla çalışır."
           : '<b>Demo modu</b>İşlemler bu tarayıcıda canlandırılır. Jira, Git ve model bağlantısı kullanılmaz.<br><button class="quiet" data-act="reset">Demoyu sıfırla</button>';
       }
+      let night = false,
+        stopped = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function sceneOptions() {
+        for (const [id, title, path] of [
+          [
+            "lighting",
+            night ? "Gündüz moduna geç" : "Gece moduna geç",
+            night
+              ? "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"
+              : "M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z",
+          ],
+          [
+            "motion",
+            stopped ? "Animasyonu oynat" : "Animasyonu duraklat",
+            stopped ? "M6 4v16l13-8Z" : "M8 4v16M16 4v16",
+          ],
+        ]) {
+          $(id).innerHTML = icon(path);
+          $(id).title = title;
+          $(id).setAttribute("aria-label", title);
+        }
+      }
+      $("lighting").onclick = () => {
+        night = !night;
+        sceneOptions();
+        syncScene();
+      };
+      $("motion").onclick = () => {
+        stopped = !stopped;
+        sceneOptions();
+        syncScene();
+      };
+      sceneOptions();
       function syncScene() {
         let d = item,
           events = d?.events || [],
@@ -1684,7 +1974,14 @@
                   ? "Son kayıt"
                   : "Onay bekliyor";
         $("office").contentWindow?.postMessage(
-          { kind: "taskpr-scene", items: events, role: d ? role : "", status },
+          {
+            kind: "taskpr-scene",
+            items: events,
+            role: d ? role : "",
+            status,
+            night,
+            stopped,
+          },
           "*",
         );
         $("eventCount").textContent = events.length;
@@ -2282,8 +2579,10 @@
             item?.stage !== detail?.stage ||
             item?.revision !== detail?.revision ||
             item?.issueRevision !== detail?.issueRevision
-          )
+          ) {
             page = "action";
+            $("middle").scrollTop = 0;
+          }
           board = b;
           item = detail;
           selected = detail?.key || "";
@@ -2343,7 +2642,7 @@
         selected = t.dataset.key;
         page = "action";
         await sync(true);
-        if (innerWidth < 711)
+        if (innerWidth < 761)
           $("middle").scrollIntoView({ behavior: "smooth" });
       };
       $("middle").oninput = (e) => {
